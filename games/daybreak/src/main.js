@@ -129,7 +129,7 @@ function events() {
     if (e.t === 'fling') { C.shake = Math.max(C.shake, .5); B(chest, 40, coral(2), 3, { life: .6, size: .08 }); } if (e.t === 'mark') { B(P(e), 26, col('#ffffff', .4), 2.4, { up: 1, flat: 1.4, life: 1, size: .5 }); } if (e.t === 'made') { C.yaw = 0; C.joy = 1.6; B(foot, 40, dust, 2.6, { up: 1, flat: 1.8, life: .9, size: .4, w: 1 }); }
     if (e.t === 'bring') { for (let i = 0; i < 3; i++) B(chest, 14, col(AMB, 1.5), 1.6, { life: .7, size: .07 }); }
     if (e.t === 'ember') { look('ember'); C.shake = Math.max(C.shake, .3); B(V(K.FNT.M, K.FNT.y, K.FNT.z), 90, col(AMB, 2.2), 3.4, { life: 1, size: .1, w: 1 }); } if (e.t === 'rise') C.shake = Math.max(C.shake, .4); if (e.t === 'pour') { look('pour'); view.pulse('c'); }
-    if (e.t === 'win') { const q = K.RING; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.2832; B(V(q.x + Math.cos(a) * q.R, q.y, q.z + Math.sin(a) * q.R), 9, col(AMB, 2.4), 3.2, { life: 1.2, size: .1, w: .8 }); } C.shake = 1; unlock(); setTimeout(() => { if (w.won && state === 'play') { state = 'end'; document.body.dataset.s = 'end'; focus('#again'); } }, 15500); store.set({ won: 1 }); peek = null; }
+    if (e.t === 'win') { const q = K.RING; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.2832; B(V(q.x + Math.cos(a) * q.R, q.y, q.z + Math.sin(a) * q.R), 9, col(AMB, 2.4), 3.2, { life: 1.2, size: .1, w: .8 }); } C.shake = 1; unlock(); setTimeout(() => { if (w.won && state === 'play') { state = 'end'; document.body.dataset.s = 'end'; focus('#again'); } }, 15500); store.set({ won: 1, room: 0 }); peek = null; }
     if (e.t === 'fall') { C.cut = true; C.fade = 1; C.fc = [.95, .95, .98]; view.trail.clear(); } if (e.t === 'room') { chapter(e.r); stay = 0; look(e.r); store.set({ room: e.r, max: Math.max(store.get().max || 0, e.r) }); }
     if (e.t === 'drop') drops++; if (e.t === 'nope') { const q = $('#tip'); q.classList.remove('no'); void q.offsetWidth; q.classList.add('no'); }
     snd.sfx(e.t, e, w);
@@ -150,7 +150,7 @@ function tip() { // whatever can be done shows its key right there
   const g = $('#gems').children; for (let i = 0; i < 3; i++) { const v = i < w.have ? 'in' : i < w.got.reduce((a, b) => a + b, 0) ? 'out' : ''; if (g[i].dataset.v !== v) g[i].dataset.v = v; }
   if (!k) return; if (k === 'drop') q3.set(mark.x, mark.gy + .25, mark.z); else if (k === 'lift') q3.set(n.o.x, n.o.y + n.o.h + .42, n.o.z); else if (k === 'tube') { const o = tubeAt(w, w.tubes[n.id]); q3.set(o.x, o.up ? o.y + w.tubes[n.id].L * K.RAIL.a / 2 + .4 : o.y + .75, o.z); } else q3.set(n.x, n.y + HIGH[k], n.z); q3.project(cam); e.style.left = clamp((q3.x * .5 + .5) * 100, 6, 94) + '%'; e.style.top = clamp((.5 - q3.y * .5) * 100, 8, 90) + '%';
 }
-const focus = s => setTimeout(() => $(s)?.focus({ preventScroll: true }), 60);
+const focus = (s, n = 9) => setTimeout(() => { const e = $(s); if (!e) return; e.focus({ preventScroll: true }); if (document.activeElement !== e && n) focus(s, n - 1); }, 60);
 // After Esc a browser waits more than a second before it will capture the mouse again: if it fails, try again a little later
 function lock(n = 3) { if (touch || !canvas.requestPointerLock || document.pointerLockElement === canvas) return; const again_ = () => { if (n > 0) setTimeout(() => { if (state === 'play' && !paused && !w.won && document.hasFocus()) lock(n - 1); }, 650); }; try { const r = canvas.requestPointerLock(); r?.catch?.(again_); } catch { again_(); } }
 const unlock = () => { if (document.pointerLockElement) document.exitPointerLock(); };

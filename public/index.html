@@ -3,58 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>play.phylab.uk</title>
-<meta name="description" content="Games you play in the browser, where the laws of physics are the rules.">
-<meta property="og:title" content="play.phylab.uk">
-<meta property="og:description" content="Games you play in the browser, where the laws of physics are the rules.">
-<meta property="og:image" content="https://play.phylab.uk/covers/daybreak.jpg">
+<title>Sky Isles</title>
+<meta name="description" content="A puzzle walk across floating islands, where physics makes the rules. Choose a level and play in your browser.">
+<meta property="og:title" content="Sky Isles">
+<meta property="og:description" content="A puzzle walk across floating islands, where physics makes the rules.">
+<meta property="og:image" content="https://play.phylab.uk/covers/sky-isles.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#2f8bea">
+<meta name="theme-color" content="#3d86cf">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/title.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Title;src:url(/title.woff2) format("woff2");font-display:swap}
+:root{--ink:#fffaf0;--dark:#1c3157;--gold:#ffd27a}
 *{box-sizing:border-box;margin:0}
-body{background:#1d2a3a;color:#fffaf0;font:400 18px/1.5 system-ui,sans-serif}
-.site{position:absolute;z-index:1;top:max(24px,env(safe-area-inset-top));left:max(5vw,env(safe-area-inset-left));font-weight:600;color:#fffaf0;text-shadow:0 1px 8px #0b1a33b3}
-section{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden}
-section img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:78% 50%}
-section::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#10240fd9,#10240f66 38%,#10240f00 66%)}
-@media (max-aspect-ratio:1/1){section img{object-position:89% 50%}}
-.day img{object-position:74% 50%}.day .text p{max-width:22em}
-.day::after{background:linear-gradient(52deg,#0f56b4e0,#1f78d694 27%,#2b86e200 50%)}
-@media (max-aspect-ratio:1/1){.day img{object-position:62% 50%}.day::after{background:linear-gradient(to top,#0f56b4eb,#1a6cc8ad 31%,#2b86e200 52%)}}
-.text{position:relative;z-index:1;padding:0 max(5vw,env(safe-area-inset-right)) max(8vh,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left))}
-h1,h2{font:400 clamp(56px,10vw,136px)/1 Title,Georgia,serif;letter-spacing:-.01em;text-shadow:0 2px 24px #0b1a3380}
-.text p{font-size:clamp(18px,1.7vw,24px);margin-top:16px;max-width:30em;text-shadow:0 1px 8px #0b1a3399}
-.play,.text .soon{display:inline-block;margin-top:28px;font-size:20px;font-weight:600;border-radius:99px;padding:12px 32px}
-.play{background:#fffaf0;color:#1d2a3a;text-decoration:none}
-.play:hover,.play:focus-visible{background:#ffd27a}
-.text .soon{padding:12px 0;color:#ffd27a}
+html,body{height:100%}
+body{background:#4a9ff0;color:var(--ink);font:400 18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+h1{position:absolute;z-index:2;left:0;right:0;top:max(3.4vh,env(safe-area-inset-top));text-align:center;font:400 clamp(44px,9.6vh,112px)/1.1 Title,Georgia,serif;letter-spacing:-.012em;text-shadow:0 .03em .35em #0f3a6a99;pointer-events:none}
+/* One picture per level, side by side; one above the other on an upright screen */
+main{display:flex;height:100vh;height:100svh;min-height:380px;overflow:hidden}
+.level{--p:clamp(20px,4.2vw,72px);position:relative;flex:1 1 0;min-width:0;min-height:0;display:flex;align-items:flex-end;overflow:hidden;color:inherit;text-decoration:none;transition:flex-grow .6s cubic-bezier(.3,.7,.2,1)}
+.level+.level::before{content:"";position:absolute;z-index:1;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#fffaf000 17%,var(--ink) 34%)}
+.level img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 24%;transition:transform 1.2s cubic-bezier(.3,.7,.2,1);animation:near 1.6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes near{from{opacity:0;transform:scale(1.07)}}
+.level::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 96% 78% at 0 100%,#0d4f8ce0 0,#0d4f8cb3 38%,#0d4f8c59 66%,#0d4f8c00 100%)}
+.text{position:relative;z-index:1;width:100%;padding:0 var(--p) max(6.4vh,env(safe-area-inset-bottom))}
+/* The numbers, joined by a line: first 1, then 2 */
+.no{position:relative;display:grid;place-items:center;width:2.3em;height:2.3em;border-radius:50%;background:var(--ink);color:var(--dark);box-shadow:0 0 0 .17em var(--gold),0 .3em 1em #0f3a6a73;font:400 clamp(20px,3.3vh,34px)/1 Title,Georgia,serif}
+.no::before{content:"";position:absolute;top:calc(50% - 1.5px);height:3px;border-radius:3px;background:var(--ink);opacity:.62}
+.one .no::before{left:calc(100% + .5em);width:100vw}
+.two .no::before{right:calc(100% + .5em);width:100vw}
+.done .no::before,.after .no::before{background:var(--gold);opacity:1}
+h2{font:400 clamp(38px,8vh,92px)/1.06 Title,Georgia,serif;letter-spacing:-.012em;margin:.3em 0 .16em -.03em;text-shadow:0 .03em .35em #0f3a6a99}
+.text p{font-size:clamp(16px,2.3vh,23px);max-width:21em;min-height:2.9em;text-wrap:balance;text-shadow:0 1px 8px #0f3a6ab3}
+.row{display:flex;align-items:center;gap:1.1em;margin-top:clamp(14px,2.7vh,28px)}
+.play{font-size:clamp(17px,2.5vh,25px);font-weight:650;border-radius:99px;padding:.56em 1.75em;background:var(--ink);color:var(--dark);box-shadow:0 .4em 1.6em #0f3a6a59;transition:background .25s}
+.state{font-size:clamp(15px,2vh,20px);font-weight:600;color:var(--gold);text-shadow:0 1px 8px #0f3a6ab3}
+.level:focus-visible{outline:0}.level:focus-visible .play{background:var(--gold);outline:3px solid var(--ink);outline-offset:3px}
+@media (hover:hover){.level:hover{flex-grow:1.16}.level:hover img{transform:scale(1.035)}.level:hover .play{background:var(--gold)}}
+@media (max-aspect-ratio:1/1){
+main{flex-direction:column}.level+.level::before{right:0;bottom:auto;width:auto;height:3px;background:var(--ink)}.level::after{background:linear-gradient(to top,#0d4f8cd1,#0d4f8c94 32%,#0d4f8c00 57%)}h1{top:max(2.2vh,env(safe-area-inset-top));font-size:clamp(40px,12vw,96px)}
+.level{--p:clamp(18px,5vw,64px)}.level:hover{flex-grow:1}
+.text{display:grid;grid-template-columns:auto 1fr;column-gap:clamp(14px,4vw,36px);padding-bottom:max(2.6vh,env(safe-area-inset-bottom))}
+.no{grid-row:1/4;margin-top:.1em;font-size:clamp(17px,4.6vw,38px)}
+.no::before{left:calc(50% - 1.5px)!important;right:auto!important;width:3px!important}.one .no::before{top:calc(100% + .4em);height:100vh}.two .no::before{top:auto;bottom:calc(100% + .4em);height:100vh}
+h2{font-size:clamp(32px,9vw,80px);margin:0 0 .1em}.text p{font-size:clamp(15px,3.9vw,28px);min-height:0}.row{margin-top:clamp(10px,1.6vh,24px)}.play{font-size:clamp(16px,4.1vw,30px)}
+}
+@media (max-height:460px) and (min-aspect-ratio:1/1){.text p{display:none}.text{padding-bottom:16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<p class="site">play.phylab.uk</p>
+<h1>Sky Isles</h1>
 <main>
-  <section class="day">
-    <picture>
-      <source media="(max-aspect-ratio:1/1)" srcset="/covers/daybreak-tall.jpg" width="1080" height="1920">
-      <img src="/covers/daybreak.jpg" alt="A small yellow robot in front of a pink gate where lightning strikes all the time, between a red cloud marked plus and a white cloud marked minus" width="1920" height="1080">
-    </picture>
+  <a class="level one" href="/lighthouse/" data-save="sky-isles-lighthouse" data-parts="9">
+    <img src="/covers/level-1.jpg" alt="" width="1440" height="1620">
     <div class="text">
-      <h1>Daybreak</h1>
-      <p>Sky Isles, Level 2. Carry three sparks through six machines, and light a new sun.</p>
-      <a class="play" href="/daybreak/">Play</a>
+      <div class="no">1</div>
+      <h2>Lighthouse</h2>
+      <p>Find your own way across the islands, and light the lighthouse.</p>
+      <div class="row"><span class="play">Play</span><span class="state"></span></div>
     </div>
-  </section>
-  <section>
-    <img loading="lazy" src="/covers/sky-isles.jpg" alt="A small yellow robot with a teal scarf on a grassy floating island, looking at a stone wall, a crane and a lighthouse" width="1920" height="1080">
+  </a>
+  <a class="level two" href="/daybreak/" data-save="sky-isles-daybreak" data-parts="6">
+    <img src="/covers/level-2.jpg" alt="" width="1440" height="1620">
     <div class="text">
-      <h2>Sky Isles</h2>
-      <p>A puzzle walk across floating islands. Look around, try things, find your own way over.</p>
-      <p class="soon">Coming soon</p>
+      <div class="no">2</div>
+      <h2>Daybreak</h2>
+      <p>Carry three sparks through six machines, and light a new sun.</p>
+      <div class="row"><span class="play">Play</span><span class="state"></span></div>
     </div>
-  </section>
+  </a>
 </main>
+<script>
+// How far this visitor has come in each level (the games keep it in the browser)
+function show() {
+  var before = false;
+  document.querySelectorAll('.level').forEach(function (e) {
+    var s = {}; try { s = JSON.parse(localStorage.getItem(e.dataset.save)) || {}; } catch (_) { }
+    var room = s.room | 0, done = !!s.won;
+    e.querySelector('.play').textContent = done ? 'Play again' : room ? 'Continue' : 'Play';
+    e.querySelector('.state').textContent = done ? 'Finished' : room ? 'Part ' + (room + 1) + ' of ' + e.dataset.parts : '';
+    e.classList.toggle('done', done); e.classList.toggle('after', before); before = done;
+  });
+}
+show(); addEventListener('pageshow', show);
+</script>
 </body>
 </html>

@@ -1,0 +1,13 @@
+{
+  "name": "lighthouse",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=esm --minify --outfile=../../public/lighthouse/app.js",
+    "music": "sh music/make.sh"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}
