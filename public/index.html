@@ -20,6 +20,7 @@ body{background:#1d2a3a;color:#fffaf0;font:400 18px/1.5 system-ui,sans-serif}
 section{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden}
 section img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:78% 50%}
 section::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#10240fd9,#10240f66 38%,#10240f00 66%)}
+@media (max-aspect-ratio:1/1){section img{object-position:89% 50%}}
 .text{position:relative;z-index:1;padding:0 max(5vw,env(safe-area-inset-right)) max(8vh,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left))}
 h1,h2{font:400 clamp(56px,10vw,136px)/1 Title,Georgia,serif;letter-spacing:-.01em;text-shadow:0 2px 24px #0b1a3380}
 .text p{font-size:clamp(18px,1.7vw,24px);margin-top:16px;max-width:30em;text-shadow:0 1px 8px #0b1a3399}
