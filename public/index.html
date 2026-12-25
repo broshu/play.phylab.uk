@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>game.phylab.uk</title>
+<meta name="description" content="Games you play in the browser, where the laws of physics are the rules.">
+<meta property="og:title" content="Sky Isles">
+<meta property="og:description" content="A puzzle walk across floating islands.">
+<meta property="og:image" content="https://game.phylab.uk/covers/sky-isles.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#4f8bcb">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/title.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Title;src:url(/title.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;margin:0}
+body{background:#1d2a3a;color:#fffaf0;font:400 18px/1.5 system-ui,sans-serif}
+.site{position:absolute;z-index:1;top:max(24px,env(safe-area-inset-top));left:max(5vw,env(safe-area-inset-left));font-weight:600;color:#fffaf0;text-shadow:0 1px 8px #0b1a33b3}
+section{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden}
+section img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:78% 50%}
+section::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#10240fd9,#10240f66 38%,#10240f00 66%)}
+.text{position:relative;z-index:1;padding:0 max(5vw,env(safe-area-inset-right)) max(8vh,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left))}
+h1,h2{font:400 clamp(56px,10vw,136px)/1 Title,Georgia,serif;letter-spacing:-.01em;text-shadow:0 2px 24px #0b1a3380}
+.text p{font-size:clamp(18px,1.7vw,24px);margin-top:16px;max-width:30em;text-shadow:0 1px 8px #0b1a3399}
+.play,.text .soon{display:inline-block;margin-top:28px;font-size:20px;font-weight:600;border-radius:99px;padding:12px 32px}
+.play{background:#fffaf0;color:#1d2a3a;text-decoration:none}
+.play:hover,.play:focus-visible{background:#ffd27a}
+.text .soon{padding:12px 0;color:#ffd27a}
+</style>
+</head>
+<body>
+<p class="site">game.phylab.uk</p>
+<main>
+  <section>
+    <img src="/covers/sky-isles.jpg" alt="A small yellow robot with a teal scarf on a grassy floating island, looking at a stone wall, a crane and a lighthouse" width="1920" height="1080">
+    <div class="text">
+      <h1>Sky Isles</h1>
+      <p>A puzzle walk across floating islands. Look around, try things, find your own way over.</p>
+      <p class="soon">Coming soon</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

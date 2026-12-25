@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // game.phylab.uk: games, in English. Everything in public/ is the site; a push to main puts it online.
+  "name": "game-phylab-uk",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "game.phylab.uk", "custom_domain": true }],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/__hit", "/", "/*/"]
+  },
+  // page openings, read by stats.phylab.uk
+  "analytics_engine_datasets": [{ "binding": "VISITS", "dataset": "visits" }],
+  "observability": { "enabled": true }
+}
