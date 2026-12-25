@@ -9,22 +9,22 @@ const v3 = () => ({ value: new T.Vector3() }), cl = () => ({ value: new T.Color(
 export const U = {
   uTime: f(), uBeat: f(), uPulse: f(), uS: f(), uCam: v3(), uSun: v3(), uSunC: cl(), uZen: cl(), uMid: cl(), uHor: cl(), uGnd: cl(), uFogA: cl(), uFogB: cl(), uFog: { value: new T.Vector4(.0006, .012, 0, 1) },
   uFlash: f(), uFlashP: v3(), uFlashC: { value: col('#9db8ff') }, uAcc: cl(), uAmbTop: cl(), uAmbBot: cl(), uHero: v3(), uHeroC: cl(), uCoreP: v3(), uCoreC: cl(), uWet: f(), tFbm: { value: null }, tGrd: { value: null }, tZ: { value: null }, uFr: f(), uDt: f(.0167), tVol: { value: null }, uSky: { value: new T.Vector4(0, 0, 0, 1) },
-uCut: f(1), uHk: f(0), uMoon: { value: new T.Vector4(0, 1, 0, 1) }, uDisc: f(0), uLp: { value: [0, 1, 2, 3, 4].map(() => new T.Vector4(0, -999, 0, 1)) }, uLc: { value: [0, 1, 2, 3, 4].map(() => new T.Color(0)) }, uTw: { value: new T.Vector4(62, -28, 13, 0) }
+uCut: f(1), uHk: f(0), uGa: { value: [0, 1].map(() => new T.Vector4(0, -999, 0, 0)) }, uGh: { value: [0, 1].map(() => new T.Vector3(1, 1, 1)) }, uMoon: { value: new T.Vector4(0, 1, 0, 1) }, uDisc: f(0), uGt: cl(), uLp: { value: [0, 1].map(() => new T.Vector4(0, -999, 0, 1)) }, uLc: { value: [0, 1].map(() => new T.Color(0)) }
 };
 export const LIB = /* glsl */`
-uniform float uTime,uBeat,uPulse,uS,uFlash,uWet; uniform vec3 uCam,uSun,uSunC,uFogA,uFogB,uFlashP,uFlashC,uAcc,uAmbTop,uAmbBot,uHero,uHeroC,uCoreP,uCoreC; uniform vec4 uFog,uLp[5]; uniform vec3 uLc[5]; uniform float uCut,uHk,uDt,uFr; uniform sampler2D tFbm,tGrd;
+uniform float uTime,uBeat,uPulse,uS,uFlash,uWet; uniform vec3 uCam,uSun,uSunC,uFogA,uFogB,uFlashP,uFlashC,uAcc,uAmbTop,uAmbBot,uHero,uHeroC,uCoreP,uCoreC; uniform vec4 uFog,uLp[2]; uniform vec3 uLc[2],uGt,uGh[2];uniform vec4 uGa[2]; uniform float uCut,uHk,uDt,uFr; uniform sampler2D tFbm,tGrd;
 #define SAT(x) clamp(x,0.,1.)
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 aerial(vec3 c,vec3 wp){vec3 d=wp-uCam;float L=length(d);vec3 v=d/max(L,1e-3);float k=uFog.y,y=v.y*k,e=exp(-max(uCam.y-uFog.z,-40.)*k);
   float a=uFog.x*e*(abs(y*L)<1e-3?L:(1.-exp(-clamp(y*L,-30.,30.)))/y);float F=1.-exp(-min(a,20.));float s=pow(SAT(dot(v,uSun)),5.);return mix(c,mix(uFogA,uFogB,s)+uFlashC*uFlash*.18,F*uFog.w);}
-// Cut a hole in whatever stands between the camera and the robot
+// Cut a hole in whatever stands between the camera and the robot. Up to two whole buildings (uGa, uGh) can fade away when he has walked through them
 float dth_(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))+uFr);}
-bool hid_(vec3 p,vec2 fc){float n=length(p-uCam);if(p.y<uHero.y-.42)return n<.5;float q=dth_(fc);if(smoothstep(1.75,1.15,n)*uCut>q)return true;vec3 d=uHero-uCam;float L=length(d);d/=L;float t=dot(p-uCam,d);L-=uHk;if(t<=0.||t>L-1.)return false;float r=length(p-uCam-d*t);return smoothstep(1.05,1.05-.18*t/L,r)*smoothstep(L-1.,L-1.7,t)*uCut>q;}
+bool hid_(vec3 p,vec2 fc){for(int i=0;i<2;i++)if(uGa[i].w>0.&&all(lessThan(abs(p-uGa[i].xyz),uGh[i])))return uGa[i].w>dth_(fc);float n=length(p-uCam);if(p.y<uHero.y-.42)return n<.5;float q=dth_(fc);if(smoothstep(1.75,1.15,n)*uCut>q)return true;vec3 d=uHero-uCam;float L=length(d);d/=L;float t=dot(p-uCam,d);L-=uHk;if(t<=0.||t>L-1.)return false;float r=length(p-uCam-d*t);return smoothstep(1.05,1.05-.18*t/L,r)*smoothstep(L-1.,L-1.7,t)*uCut>q;}
 // How far things that sway by themselves (grass, scarf, flags) moved on screen this frame, packed into the fourth channel for the frame accumulation
 float mot_(vec2 v){vec2 k=sign(v)*floor(84.*sqrt(min(abs(v)/.008,1.))+.5)+84.;float n=k.x+169.*k.y,s=n<14336.?1.:-1.;n-=n<14336.?0.:14336.;float e=floor(n/1024.);return s*exp2(1.+e)*(1.+(n-e*1024.+.25)/1024.);}
 `;
-const SHARE = ['uTime', 'uBeat', 'uPulse', 'uS', 'uFlash', 'uWet', 'uCam', 'uSun', 'uSunC', 'uFogA', 'uFogB', 'uFlashP', 'uFlashC', 'uAcc', 'uAmbTop', 'uAmbBot', 'uHero', 'uHeroC', 'uCoreP', 'uCoreC', 'uFog', 'tFbm', 'uLp', 'uLc', 'uCut', 'uHk', 'uDt', 'uFr', 'tGrd'];
+const SHARE = ['uTime', 'uBeat', 'uPulse', 'uS', 'uFlash', 'uWet', 'uCam', 'uSun', 'uSunC', 'uFogA', 'uFogB', 'uFlashP', 'uFlashC', 'uAcc', 'uAmbTop', 'uAmbBot', 'uHero', 'uHeroC', 'uCoreP', 'uCoreC', 'uFog', 'tFbm', 'uLp', 'uLc', 'uCut', 'uHk', 'uDt', 'uFr', 'tGrd', 'uGt', 'uGa', 'uGh'];
 export const shared = extra => { const o = {}; for (const k of SHARE) o[k] = U[k]; return Object.assign(o, extra); };
 
 // Adds to a standard material: world position, haze, and custom colour, glow, roughness, relief and vertex motion
@@ -48,7 +48,7 @@ export function enh(m, o = {}) {
         outgoingLight=(outgoingLight-totalEmissiveRadiance)*xAO+totalEmissiveRadiance;
         outgoingLight+=diffuseColor.rgb*xAO*(mix(uAmbBot,uAmbTop,w)+uFlashC*uFlash*(.25+.75*SAT(dot(N_,normalize(uFlashP-vWP)))));
         vec3 hc=uHero-vWP;float hd=dot(hc,hc);outgoingLight+=diffuseColor.rgb*uHeroC*SAT(dot(N_,normalize(hc))*.7+.3)*6./(1.+hd*.6);
-        {vec3 V_=normalize(uCam-vWP),df=diffuseColor.rgb*(1.-.72*metalnessFactor),sf=mix(vec3(.04),diffuseColor.rgb,metalnessFactor);float rg=max(roughnessFactor,.16),pn=min(2./(rg*rg*rg*rg),420.);for(int i=0;i<5;i++){vec3 cc=uLp[i].xyz-vWP;float cd=dot(cc,cc),q=uLp[i].w*uLp[i].w;if(cd<q){float e=1.-cd/q;vec3 L_=normalize(cc);float a_=e*e/(1.+cd*.16);outgoingLight+=df*uLc[i]*SAT(dot(N_,L_)*.62+.38)*a_;if(rg<.72)outgoingLight+=sf*uLc[i]*a_*SAT(dot(N_,L_)*3.)*(pn+8.)*.034*pow(SAT(dot(N_,normalize(L_+V_+1e-4))),pn);}}}
+        {vec3 V_=normalize(uCam-vWP),df=diffuseColor.rgb*(1.-.72*metalnessFactor),sf=mix(vec3(.04),diffuseColor.rgb,metalnessFactor);float rg=max(roughnessFactor,.16),pn=min(2./(rg*rg*rg*rg),420.);for(int i=0;i<2;i++){vec3 cc=uLp[i].xyz-vWP;float cd=dot(cc,cc),q=uLp[i].w*uLp[i].w;if(cd<q){float e=1.-cd/q;vec3 L_=normalize(cc);float a_=e*e/(1.+cd*.16);outgoingLight+=df*uLc[i]*SAT(dot(N_,L_)*.62+.38)*a_;if(rg<.72)outgoingLight+=sf*uLc[i]*a_*SAT(dot(N_,L_)*3.)*(pn+8.)*.034*pow(SAT(dot(N_,normalize(L_+V_+1e-4))),pn);}}}
         ${o.end || ''}}\n#include <opaque_fragment>\ngl_FragColor.rgb=aerial(gl_FragColor.rgb,vWP);${o.prev ? 'gl_FragColor.a=mot_(vSw);' : ''}${o.last || ''}`);
     s.fragmentShader = F;
     if (o.done) o.done(s);

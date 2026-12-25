@@ -1,6 +1,6 @@
-// The music of Daybreak: four pieces that loop (night, storm, clockwork, aurora) and the sunrise. 96 beats a minute, all of it synthesised here
-// One tune runs through everything: in B minor during the night, in D major when the sun comes up
-// g++ -O3 -march=native -ffast-math daybreak.cpp -o daybreak && ./daybreak night|storm|clock|aurora|dawn out.wav
+// The music of Daybreak: four pieces that loop (early, storm, clockwork, aurora) and the sunrise. 96 beats a minute, all of it synthesised here
+// One tune in D major runs through everything, and is played in full when the sun comes up
+// g++ -O3 -march=native -ffast-math daybreak.cpp -o daybreak && ./daybreak early|storm|clock|aurora|dawn out.wav
 #include <cstdio>
 #include <cmath>
 #include <vector>
@@ -71,28 +71,27 @@ int main(int c,char**v){
   auto nt=[&](int k,int i){auto&n=C[k].n;int s=n.size();int o=i/s;return n[i%s]+12*o;};
   auto pad=[&](int a,int b,double g,double cut,double rl){for(int k=a;k<b;k++){SS p;p.n=6;p.det=.13;p.spread=.9;p.cA=cut;p.cB=cut*1.15;p.e={.7,1,.95,1.1};p.hp=150;for(int m:C[k].n)saw(k*4,4,m-(m>67?12:0),g*.24,p,{DRY,0,rl,0});}};
   auto harp=[&](int a,int b,double g,const vector<int>&pt,double st,double br){for(int k=a;k<b;k++)for(size_t j=0;j<pt.size();j++)if(pt[j]>=0)pluck(k*4+j*st+(rn()-.5)*.02,nt(k,pt[j])-12,g*(.75+.35*(j%4==0))*(.88+.24*rn()),1.9,br,{DRY,.10,.28,.10},(pt[j]-3)*.10);};
-  // The tune, in minor and in major
-  vector<Nt>TM={{74,1},{78,1},{83,2},{81,1.5},{78,.5},{73,2},{74,1},{76,1},{78,2},{79,1.5},{78,.5},{74,2},{73,1},{74,1},{76,2},{74,1.5},{73,.5},{71,2},{66,1},{73,1},{71,1},{70,1},{71,4}};
+  // The tune
   vector<Nt>TD={{78,1},{81,1},{86,2},{85,1.5},{81,.5},{76,2},{78,1},{79,1},{81,2},{83,1.5},{81,.5},{78,2},{76,1},{78,1},{79,2},{78,1.5},{76,.5},{74,2},{71,1},{76,1},{74,1},{73,1},{74,4}};
-  if(k=="night"){
-    CH("Bm9 F#m7 GM7 Em9 A/C# Bm7 F#7 Bm GM7 D/F# Em9 Bm7 GM7 A Bm7 A Bm9 F#m7 GM7 Em9 A/C# Bm7 F#7 Bm");
-    vector<Nt>B={{83,3},{81,1},{78,3},{74,1},{76,1.5},{78,.5},{79,2},{78,4},{83,1.5},{85,.5},{86,2},{85,1.5},{83,.5},{81,2},{78,1},{81,1},{83,2},{76,2},{73,2}};
-    pad(0,24,.56,680,.42);harp(0,8,.24,{0,-1,4,-1,3,-1,5,-1},.5,.50);harp(8,16,.34,{0,2,4,3,5,4,2,3},.5,.58);harp(16,24,.36,{0,2,4,3,6,4,5,3},.5,.60);
-    for(int k=0;k<24;k++){bass(k*4,3.2,C[k].root,k<8?.42:.56);if(k>=16)bass(k*4+2.5,1.2,C[k].root+7,.30);if(k%2==0)choir(k*4,8.2,C[k].n[1]-12,k<8?.09:.13,{DRY,0,.6,0},.5,1.6);}
-    mel(0,TM,[&](double q,double l,double m,double){bell(q,m+12,.27,1.6,{DRY,.04,.5,.24},2,.75,-.15);bell(q,m,.10,1.2,{DRY,.04,.4,.1},3,.8,.2);});
-    mel(32,B,[&](double q,double l,double m,double p){flute(q,l*.96,m,.52,{DRY,.06,.42,.12},p);});
-    mel(64,TM,[&](double q,double l,double m,double p){piano(q,l+.8,m,.40,{DRY,.05,.40,.14});bell(q,m+12,.14,1.2,{DRY,.04,.5,.2},2,.8,.2);flute(q,l*.96,m-12,.26,{DRY,.06,.40,.05},p>0?p-12:0);});
+  if(k=="early"){
+    CH("Dadd9 A/C# Bm7 GM7 Em7 D/F# A7 Dadd9 GM7 D/F# Em7 Bm7 GM7 A Bm7 A Dadd9 A/C# Bm7 GM7 Em7 D/F# A7 Dadd9");
+    vector<Nt>B={{83,3},{81,1},{78,3},{74,1},{76,1.5},{78,.5},{79,2},{78,4},{83,1.5},{85,.5},{86,2},{85,1.5},{83,.5},{81,2},{78,1},{81,1},{83,2},{81,2},{76,2}};
+    pad(0,24,.44,900,.40);harp(0,8,.28,{0,-1,4,-1,3,-1,5,-1},.5,.60);harp(8,16,.36,{0,2,4,3,5,4,2,3},.5,.66);harp(16,24,.38,{0,2,4,3,6,4,5,3},.5,.68);
+    for(int k=0;k<24;k++){int r=C[k].root;bass(k*4,2.6,r,k<8?.44:.54);if(k>=8)bass(k*4+2.5,1.2,r+7,.30);if(k%2==0&&k>=8)choir(k*4,8.2,C[k].n[1]-12,.07,{DRY,0,.6,0},.5,1.6);
+      static const double M[4]={0,1.5,2.5,3.5};static const int I[4]={4,5,3,6};if(k>=8)for(int j=0;j<4;j++)marimba(k*4+M[j]+(rn()-.5)*.01,nt(k,I[j]),.20,{DRY,.14,.22,.08},j%2?.4:-.4);if(k>=16)for(int j=0;j<8;j++)shaker(k*4+j*.5,j%2?.30:.14,-.15);}
+    mel(0,TD,[&](double q,double l,double m,double){bell(q,m+12,.25,1.5,{DRY,.04,.5,.22},2,.7,-.15);piano(q,l+.6,m,.22,{DRY,.05,.40,.12});});
+    mel(32,B,[&](double q,double l,double m,double p){flute(q,l*.96,m,.52,{DRY,.06,.40,.12},p);});
+    mel(64,TD,[&](double q,double l,double m,double p){piano(q,l+.8,m,.40,{DRY,.05,.38,.14});bell(q,m+12,.15,1.2,{DRY,.04,.5,.2},2,.8,.2);flute(q,l*.96,m,.30,{DRY,.06,.40,.05},p);});
   }else if(k=="storm"){
-    CH("Bm Bm A/B A/B GM7 GM7 F#sus F#7 Em7 Em7 Bm/D Bm/D GM7 Em7 F#sus F#7 Bm Bm/A GM7 Em7 A/C# Bm/D F#7 Bm");
-    pad(0,24,.40,520,.40);
-    for(int k=0;k<24;k++){int r=C[k].root;double g=k<8?.75:k<16?.9:1;static const int A[8]={1,0,0,1,0,0,1,0};for(int j=0;j<8;j++)bass(k*4+j*.5,.42,r+(j==6&&k%2?12:0),(A[j]?.52:.30)*g);
-      static const int P[16]={0,3,2,3,1,3,2,3,0,3,2,3,1,4,3,2};for(int j=0;j<16;j++)pluck(k*4+j*.25,nt(k,P[j])-12,(.12+.09*(j%4==0)+.05*(j%16==6))*g*(.85+.3*rn()),.42,.40,{DRY,.14,.14,.03},j%2?.45:-.45);
-      taiko(k*4,.34*g,.9);if(k%2)taiko(k*4+2.5,.20*g,1.15,.35);if(k%4==3){taiko(k*4+3,.18*g,1.2,-.3);taiko(k*4+3.5,.24*g,1.1,.3);}
-      SS s;s.n=5;s.det=.10;s.cA=900;s.cB=1500;s.hp=240;s.e={.02,.09,.35,.06};if(k>=8)for(int j=0;j<16;j++)saw(k*4+j*.25,.16,C[k].n[2]+(k>=16?12:0),(.040+.018*sin(j*.39))*g,s,{DRY,.10,.30,0});
-      if(k%2==0){choir(k*4,8.2,C[k].n[0]-12,.15*g,{DRY,0,.6,0},.4,1.4);choir(k*4,8.2,C[k].n[2]-12,.10*g,{DRY,0,.6,0},.4,1.6);}}
-    vector<Nt>H={{71,3},{73,1},{74,4},{73,3},{71,1},{69,4},{0,16}},Q={{71,1},{74,1},{78,2},{76,1.5},{74,.5},{71,2},{69,1},{71,1},{74,2},{73,1.5},{71,.5},{66,2},{67,1.5},{71,.5},{74,2},{71,1},{74,1},{79,2},{78,4},{76,2},{70,2}};
-    auto horn=[&](double q,double l,double m,double p){SS s;s.n=3;s.det=.05;s.spread=.35;s.cA=820;s.cB=1150;s.vib=.3;s.vibD=.4;s.e={.11,1,.92,.3};s.hp=90;if(p>0){s.from=p;s.glide=.05;}saw(q,l*.98,m-12,.42,s,{DRY,.12,.50,.06});saw(q,l*.98,m-24,.16,s,{DRY,.10,.40,0});};
-    mel(0,H,horn);mel(32,Q,horn);mel(64,TM,[&](double q,double l,double m,double p){horn(q,l,m,p);flute(q,l*.96,m+12,.26,{DRY,.06,.45,.16},p>0?p+12:0);});
+    CH("Dadd9 Dadd9 GM7 GM7 Bm7 Bm7 A A Em7 Em7 D/F# D/F# GM7 GM7 A A Dadd9 A/C# Bm7 GM7 Em7 D/F# A7 Dadd9");
+    pad(0,24,.40,760,.40);
+    for(int k=0;k<24;k++){int r=C[k].root;double g=k<8?.75:k<16?.9:1;static const int A[8]={1,0,0,1,0,0,1,0};for(int j=0;j<8;j++)bass(k*4+j*.5,.42,r+(j==6&&k%2?12:0),(A[j]?.50:.26)*g);
+      static const int P[16]={0,3,2,4,1,3,2,5,0,3,2,4,1,4,3,5};for(int j=0;j<16;j++)pluck(k*4+j*.25,nt(k,P[j])-12,(.14+.09*(j%4==0)+.05*(j%16==6))*g*(.85+.3*rn()),.42,.58,{DRY,.14,.14,.03},j%2?.45:-.45);
+      taiko(k*4,.26*g,1);if(k%2)taiko(k*4+2.5,.17*g,1.25,.35);if(k%4==3){taiko(k*4+3,.15*g,1.3,-.3);taiko(k*4+3.5,.20*g,1.2,.3);}for(int j=0;j<8;j++)shaker(k*4+j*.5,j%2?.34:.16,.15);
+      static const double M[5]={.5,1.25,2,2.75,3.5};if(k>=8)for(int j=0;j<5;j++)marimba(k*4+M[j]+(rn()-.5)*.008,nt(k,(j*2+k)%6+1),.24*g,{DRY,.18,.14,.06},j%2?.4:-.4);if(k%4==0)choir(k*4,8.2,C[k].n[1]-12,.08*g,{DRY,0,.6,0},.5,1.6);}
+    vector<Nt>H={{78,3},{76,1},{74,4},{71,3},{74,1},{76,4},{0,16}},Q={{79,1},{76,1},{83,2},{81,1.5},{79,.5},{78,2},{74,1},{78,1},{81,2},{78,1.5},{76,.5},{74,2},{78,1.5},{79,.5},{83,2},{81,1},{79,1},{78,2},{76,4},{81,2},{85,2}};
+    auto horn=[&](double q,double l,double m,double p){SS s;s.n=3;s.det=.05;s.spread=.35;s.cA=1050;s.cB=1500;s.vib=.3;s.vibD=.4;s.e={.09,1,.92,.3};s.hp=90;if(p>0){s.from=p;s.glide=.05;}saw(q,l*.98,m-12,.40,s,{DRY,.12,.46,.06});saw(q,l*.98,m-24,.10,s,{DRY,.10,.40,0});};
+    mel(0,H,horn);mel(32,Q,horn);mel(64,TD,[&](double q,double l,double m,double p){horn(q,l,m,p);flute(q,l*.96,m,.34,{DRY,.06,.42,.16},p);bell(q,m+12,.10,1.,{DRY,.04,.4,.1},3,.8,.2);});
   }else if(k=="clock"){
     CH("Bm7 Bm7 GM7 GM7 D/F# D/F# A A Em9 Em9 A/C# A/C# Dadd9 GM7 Em7 A Dadd9 A/C# Bm7 GM7 Em7 D/F# A7 Dadd9");
     pad(0,24,.30,820,.30);

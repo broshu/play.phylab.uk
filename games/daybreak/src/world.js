@@ -18,7 +18,8 @@ const SK = Object.keys(K.SOCK), pull = (w, L) => { let n = 0; for (const k of L)
 export function enter(w, room, all) {
   const R = K.ROOMS[room]; w.room = room; w.near = null; w.won = false; w.wonT = 0;
   if (all) { w.s = Object.fromEntries(SK.map(k => [k, 0])); w.got = [0, 1, 2].map(i => room > 1 || room === 1 && i < 2 ? 1 : 0); w.have = w.got.reduce((a, b) => a + b, 0); w.seen = [0, 1, 2, 3, 4, 5].map(i => i <= room); }
-  if (all || room === 1) { if (!all) { pull(w, ['e1', 'b1']); } w.sled = { side: 0, z: K.SLED.z0, v: 0, dx: 0, vx: 0, dy: 0, mode: 'idle', t: 0 }; w.flip = 1; w.turn = 1; }
+  if (all || room === 0) w.flip = room ? 1 : -1;
+  if (all || room === 1) { if (!all) { pull(w, ['e1', 'b1']); } const o = room > 1 ? 1 : 0; w.sled = { side: o, z: o ? K.SLED.z1 : K.SLED.z0, v: 0, dx: 0, vx: 0, dy: 0, mode: 'idle', t: 0 }; }
   if (all || room === 2) { for (const t of w.tubes) t.at = 'rack'; w.rail = { on: [], shot: null, gain: [], done: room > 2, th: room > 2 ? Math.PI / 3 : 0, om: 0, up: room > 2 ? 9 : 0, cool: 0 }; }
   if (all || room === 3) { if (!all) pull(w, ['e2', 'b2']); w.cyc = { mode: 'idle', t: 0, k: 0, n: 6, r: [], x: [], om: 1, path: 0 }; w.marks = []; }
   if (all || room === 4) { if (!all) pull(w, ['t', 'l', 'm', 'r']); const f = w.fnt; f.st.fill(-1); f.fill = f.ok = f.held = f.pass = 0; f.done = room > 4; f.gone = room > 4 ? 1 : 0; w.lift = { t: room > 4 ? 1 : 0, mode: room > 4 ? 'up' : 'wait', on: 0 }; }
@@ -51,19 +52,20 @@ function move(w, b, S, dt, me) { // one axis at a time; stop at whatever is in t
   if (b.vy <= 0) for (const i of K.ISLES) if (b.y <= i.y + EPS && b.y > i.y - 1.2 && K.onIsle(i, b.x, b.z) && b.y >= top) { b.landV = b.ground ? b.landV : -b.vy; b.y = i.y; b.vy = 0; b.ground = b.ground || i; }
 }
 export const onSled = w => w.p.ground && w.p.ground.mov === 'sled', onLift = w => w.p.ground && w.p.ground.mov === 'lift';
-const inField = p => K.FIELDS.find(f => p.x > f.x0 - .05 && p.x < f.x1 && p.y > f.y0 && p.y < f.y1 && p.z > f.z0 && p.z < f.z1);
+const inField = (w, p) => { const f = K.FIELDS.findIndex(f => p.x > f.x0 - .05 && p.x < f.x1 && p.y > f.y0 && p.y < f.y1 && p.z > f.z0 && p.z < f.z1); return f < 0 ? 0 : sideOf(w, f); };
+export const sideOf = (w, i) => i ? w.flip : 1;      // which way the lines of a gap run: 1 north, -1 south
 const railSlot = (w, x) => { const X = gapX(w); let i = 0; while (i < X.length - 1 && x > (X[i] + X[i + 1]) / 2) i++; return i; };
 
 // What can be done right here
 export function look(w) {
   const p = w.p; if (p.ride || w.won) return null; const fx = -Math.sin(p.dir), fz = -Math.cos(p.dir), L = [], add = (t, o, r = 1.45, k = -.2) => { const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz); if (d < r && Math.abs(o.y - p.y) < 1.3 && dx * fx + dz * fz > k * d) L.push({ t, d, x: o.x, y: o.y, z: o.z, ...o.o }); }, tube = p.hold && p.hold.L;
   if (!p.hold) {
-    K.DOMES.forEach((d, i) => { if (p.q !== d.q) add('touch', { ...d, o: { i } }); }); for (const id of SK) { const s = K.SOCK[id], n = w.s[id], t = w.have && n < 3 ? 'add' : n ? 'take' : null; if (t && !(id === 'c' && !w.ring.on) && !('tlmr'.includes(id) && w.fnt.done)) add(t, { ...s, o: { id } }); }
-    K.FLIP.forEach((f, i) => { if (w.sled.mode === 'idle') add('flip', { ...f, o: { i } }); }); if (!w.rail.shot && !w.rail.cool) add('launch', K.FIRE);
-    if (onSled(w) && w.sled.mode === 'idle') L.push({ t: 'ride', d: .5, x: w.mov.sled.x, y: K.SLED.y, z: w.sled.z }); const c = K.CYC; if (w.cyc.mode === 'idle' && Math.hypot(p.x - c.x, p.z - c.z) < 1.25 && Math.abs(p.y - c.y) < .5) L.push({ t: 'spin', d: .5, x: c.x, y: c.y, z: c.z });
+    for (const id of SK) { const s = K.SOCK[id], n = w.s[id], t = w.have && n < 3 ? 'add' : n ? 'take' : null; if (t && !(id === 'c' && !w.ring.on) && !('tlmr'.includes(id) && w.fnt.done)) add(t, { ...s, o: { id } }); }
+    add('flip', K.TURN); if (!w.rail.shot && !w.rail.cool) add('launch', K.FIRE);
+    if (onSled(w) && w.sled.mode === 'idle' && !w.sled.side) L.push({ t: 'ride', d: .5, x: w.mov.sled.x, y: K.SLED.y, z: w.sled.z }); const c = K.CYC; if (w.cyc.mode === 'idle' && Math.hypot(p.x - c.x, p.z - c.z) < 1.25 && Math.abs(p.y - c.y) < .5) L.push({ t: 'spin', d: .5, x: c.x, y: c.y, z: c.z });
     if (!w.rail.shot) for (const t of w.tubes) { const o = tubeAt(w, t); if (t.at === 'rack') add('tube', { x: o.x, y: K.RACK.y, z: K.RACK.z, o: { id: t.id, h: t.L * K.RAIL.a + .5 } }, 1.5); else if (t.at === 'rail') { const h = t.L * K.RAIL.a / 2, dx = Math.max(0, Math.abs(o.x - p.x) - h), dz = o.z - p.z; if (Math.hypot(dx, dz) < 1.35 && dz * fz > -.2) L.push({ t: 'tube', d: Math.hypot(dx * 3, dz) + .1, x: o.x, y: 41.2, z: o.z, id: t.id, h: 1.5 }); } }
   } else if (tube) {
-    const R = K.RAIL, X = gapX(w), dz = R.z - p.z; if (!w.rail.shot && w.rail.on.length < 4 && p.x > R.x0 - 1 && p.x < 65 && Math.abs(dz) < 1.75 && dz * fz > -.2) { const i = railSlot(w, p.x); L.push({ t: 'set', d: Math.abs(dz), i, x: X[i], y: 41.2, z: R.z, h: 1.5 }); }
+    const R = K.RAIL, X = gapX(w), dz = R.z - p.z; if (!w.rail.shot && w.rail.on.length < 4 && p.x > R.x0 - 1 && p.x < 65.4 && Math.abs(dz) < 1.75 && dz * fz > -.2) { const i = railSlot(w, p.x); L.push({ t: 'set', d: Math.abs(dz), i, x: X[i], y: 41.2, z: R.z, h: 1.5 }); }
     if (Math.abs(p.z - K.RACK.z) < 1.6 && p.x > K.RACK.x - 1.2 && p.x < K.RACK.x + K.RACK.dx * 6 + 1.2) L.push({ t: 'back', d: 1.2, x: K.RACK.x + K.RACK.dx * p.hold.id, y: 41, z: K.RACK.z, h: 1.2 });
   } else return { t: 'drop' };
   let best = null; for (const a of L) if (!best || a.d < best.d) best = a; if (best || p.hold) return best;
@@ -78,9 +80,8 @@ export function spot(w, S) { const p = w.p, o = p.hold; if (!o || o.L) return nu
 const zap = w => { const p = w.p; if (p.q) emit(w, 'zap', { q: p.q }); p.q = 0; };
 function act(w, S) {
   const p = w.p, a = look(w); if (!a) return emit(w, 'nope');
-  if (a.t === 'touch') { p.q = K.DOMES[a.i].q; return emit(w, 'touch', { q: p.q, x: a.x, y: a.y, z: a.z }); }
   if (a.t === 'add') { w.have--; w.s[a.id]++; return emit(w, 'add', { id: a.id, n: w.s[a.id] }); } if (a.t === 'take') { const n = pull(w, [a.id]); return emit(w, 'take', { id: a.id, n }); }
-  if (a.t === 'flip') { w.flip = -w.flip; return emit(w, 'flip', { i: a.i }); }
+  if (a.t === 'flip') { w.flip = -w.flip; return emit(w, 'flip'); }
   if (a.t === 'ride') { const s = w.sled; s.mode = 'charge'; s.t = 0; p.ride = 'sled'; p.vx = p.vz = 0; return emit(w, 'ride'); }
   if (a.t === 'spin') { const c = w.cyc; c.mode = 'charge'; c.t = 0; p.ride = 'cyc'; p.vx = p.vy = p.vz = 0; c.from = [p.x, p.y, p.z]; return emit(w, 'spin'); }
   if (a.t === 'tube') { const t = w.tubes[a.id]; if (t.at === 'rail') w.rail.on.splice(w.rail.on.indexOf(t.id), 1); t.at = 'hand'; p.hold = t; w.rail.gain = []; return emit(w, 'lift', { L: t.L }); }
@@ -91,14 +92,14 @@ function act(w, S) {
 }
 
 // —— The sled ——
-export const net = w => { const s = w.sled, E = 1 + w.s.e1, B = w.s.b1 * w.flip * (s.side ? -1 : 1); return [E, B]; };      // push to the east from the clouds, push to the west from the magnets
+export const net = w => [1 + w.s.e1, w.s.b1];      // push to the east from the clouds, push to the west from the magnets
 function sled(w, dt) {
-  const s = w.sled, S = K.SLED, p = w.p; s.t += dt; if (s.mode === 'idle') { s.dx += (0 - s.dx) * Math.min(1, dt * 6); s.z = s.side ? S.z1 : S.z0; return; }
-  if (s.mode === 'charge') { if (s.t > .5 && !p.q) { p.q = 1; emit(w, 'bolt', { x: p.x, y: p.y, z: p.z }); } if (s.t > 1.15) { s.mode = 'go'; s.t = 0; s.v = s.vx = 0; } }
+  const s = w.sled, S = K.SLED, p = w.p; s.t += dt; if (s.mode === 'idle') { s.dx += (0 - s.dx) * Math.min(1, dt * 6); s.z = s.side ? S.z1 : S.z0; if (!s.side && onSled(w) && !p.q) { p.q = 1; emit(w, 'bolt', { x: p.x, y: p.y, z: p.z }); } return; }
+  if (s.mode === 'charge') { p.q = 1; if (s.t > .7) { s.mode = 'go'; s.t = 0; s.v = s.vx = 0; } }
   else if (s.mode === 'go') {
-    const d = s.side ? 1 : -1, to = s.side ? S.z0 : S.z1, [E, B] = net(w); s.v = ap(s.v, S.v, 26 * dt); const left = Math.abs(to - s.z); if (left < 1.1) s.v = Math.max(1.2, S.v * left / 1.1); const f = s.v / S.v; s.vx += S.k * (E * Math.min(1, s.t * 3) - B * f) * dt; if (E === B) s.vx *= Math.exp(-dt * 3); s.dx += s.vx * dt; s.z += d * s.v * dt;
-    if (Math.abs(s.dx) > S.edge) { s.mode = 'fall'; s.t = 0; s.vy = 0; emit(w, 'tip', { side: Math.sign(s.dx) }); } else if (d < 0 ? s.z <= to : s.z >= to) { s.z = to; s.side = 1 - s.side; s.mode = 'idle'; s.v = 0; p.ride = null; zap(w); emit(w, 'dock'); }
-  } else if (s.mode === 'fall') { s.vy -= G * .8 * dt; s.dx += s.vx * dt; s.z += (s.side ? 1 : -1) * s.v * dt; s.dy += s.vy * dt; if (s.dy < -9) { s.dy = s.dx = s.v = 0; s.mode = 'idle'; p.ride = null; respawn(w); } }
+    const d = -1, to = S.z1, [E, B] = net(w); s.v = ap(s.v, S.v, 26 * dt); const left = Math.abs(to - s.z); if (left < 1.1) s.v = Math.max(1.2, S.v * left / 1.1); const f = s.v / S.v; s.vx += S.k * (E * Math.min(1, s.t * 3) - B * f) * dt; if (E === B) s.vx *= Math.exp(-dt * 3); s.dx += s.vx * dt; s.z += d * s.v * dt;
+    if (Math.abs(s.dx) > S.edge) { s.mode = 'fall'; s.t = 0; s.vy = 0; emit(w, 'tip', { side: Math.sign(s.dx) }); } else if (s.z <= to) { s.z = to; s.side = 1; s.mode = 'idle'; s.v = 0; p.ride = null; zap(w); emit(w, 'dock'); if (pull(w, ['e1', 'b1'])) emit(w, 'bring'); }
+  } else if (s.mode === 'fall') { s.vy -= G * .8 * dt; s.dx += s.vx * dt; s.z -= s.v * dt; s.dy += s.vy * dt; if (s.dy < -9) { s.dy = s.dx = s.v = 0; s.mode = 'idle'; p.ride = null; respawn(w); } }
 }
 // —— The rail —— the ball gains or loses at every gap, depending on where the beat is at that moment
 export const wave = w => Math.sin(Math.PI * w.ac);
@@ -117,7 +118,7 @@ const UE = [1, 1.5, 2, 3];
 export function plan(w) { const C = K.CYC, b = 1 + w.s.b2 / 3, n = 2 * Math.ceil(C.n * b * b / UE[w.s.e2] / 2 - 1e-6), r = [], x = []; for (let k = 1; k <= n; k++) r.push(C.R * Math.sqrt(k / n)); x[n - 1] = C.R; for (let k = n - 1; k > 0; k--) x[k - 1] = x[k] + (k % 2 ? -2 : 2) * r[k - 1]; return { n, r, x, om: C.v * b / C.R, v: C.v * b }; }
 function spiral(w, dt) {
   const C = K.CYC, c = w.cyc, p = w.p; if (c.mode === 'idle') return; c.t += dt;
-  if (c.mode === 'charge') { if (!c.pl) c.pl = plan(w); const u = ez(c.t / .95); p.x = c.from[0] + (C.x + c.pl.x[0] - c.from[0]) * u; p.y = c.from[1] + (C.y + C.up - c.from[1]) * u; p.z = c.from[2] + (C.z - c.from[2]) * u; p.dir += (Math.PI - p.dir) * Math.min(1, dt * 5); if (c.t > .55 && !p.q) { p.q = 1; emit(w, 'bolt', { x: p.x, y: p.y, z: p.z, small: 1 }); } if (c.t > 1.1) { Object.assign(c, c.pl); c.pl = null; c.mode = 'spin'; c.k = 0; c.a = 0; emit(w, 'kick', { x: p.x, z: p.z, k: 1, n: c.n }); } }
+  if (c.mode === 'charge') { if (!c.pl) c.pl = plan(w); const u = ez(c.t / .95); p.x = c.from[0] + (C.x + c.pl.x[0] - c.from[0]) * u; p.y = c.from[1] + (C.y + C.up - c.from[1]) * u; p.z = c.from[2] + (C.z - c.from[2]) * u; p.dir += (Math.PI - p.dir) * Math.min(1, dt * 5); p.q = 1; if (c.t > 1.1) { Object.assign(c, c.pl); c.pl = null; c.mode = 'spin'; c.k = 0; c.a = 0; emit(w, 'kick', { x: p.x, z: p.z, k: 1, n: c.n }); } }
   else if (c.mode === 'spin') {
     c.a += c.om * dt; while (c.a >= Math.PI) { c.a -= Math.PI; c.k++; const x = C.x + c.x[c.k]; emit(w, 'kick', { x, z: C.z, k: c.k + 1, n: c.n }); if (c.k === c.n - 1) { const q = c.a / c.om; p.x = C.x + C.R; p.z = C.z - c.v * q; p.y = C.y + C.up - G * q * q / 2; p.vx = 0; p.vy = -G * q; p.vz = -c.v; p.dir = 0; c.mode = 'fly'; c.t = 0; p.ride = 'fly'; emit(w, 'fling', { v: c.v }); return; } }
     const r = c.r[c.k], q = c.k % 2 ? 1 : -1, m = c.x[c.k] - q * r, a = c.a; p.x = C.x + m + q * r * Math.cos(a); p.z = C.z - q * r * Math.sin(a); p.y = C.y + C.up; const vx = -q * Math.sin(a), vz = -q * Math.cos(a), sp = r * c.om; p.dir = Math.atan2(-vx, -vz); p.vx = vx * sp; p.vz = vz * sp;
@@ -153,30 +154,31 @@ function ring(w, dt) {
 function respawn(w) { const p = w.p; [p.x, p.y, p.z] = p.safe; p.vx = p.vy = p.vz = 0; p.ground = null; p.q = 0; p.ride = null; p.fl = 0; if (p.hold && p.hold.L) { p.hold.at = 'rack'; p.hold = null; } if (w.cyc.mode !== 'idle') { w.cyc.mode = 'idle'; w.cyc.t = 0; } emit(w, 'fall'); }
 
 export function step(w, inp, dt = DT) {
-  const p = w.p; w.t += dt; if (w.won) w.wonT += dt; const C = w.cyc, om = C.mode === 'spin' ? C.om / Math.PI : p.x > 84 && p.z > -26 && p.x < 112 ? K.CYC.v * (1 + w.s.b2 / 3) / K.CYC.R / Math.PI : 1 / K.RAIL.half; w.bps = om; w.ac = C.mode === 'spin' ? C.k + C.a / Math.PI + .5 : w.ac + dt * om;
-  sled(w, dt); rail(w, dt); spiral(w, dt); if (w.room === 4 || w.room === 3 && p.z < -20 || w.fnt.done && w.fnt.gone < 1) fountain(w, dt); lift(w, dt); ring(w, dt); place(w); let S = solids(w);
+  const p = w.p; w.t += dt; if (w.won) w.wonT += dt; const C = w.cyc, om = C.mode === 'spin' ? C.om / Math.PI : w.room === 3 ? K.CYC.v * (1 + w.s.b2 / 3) / K.CYC.R / Math.PI : 1 / K.RAIL.half; w.bps = om; w.ac = C.mode === 'spin' ? C.k + C.a / Math.PI + .5 : w.ac + dt * om;
+  sled(w, dt); rail(w, dt); spiral(w, dt); if (w.room === 4 || w.room === 3 && p.z < -70 || w.fnt.done && w.fnt.gone < 1) fountain(w, dt); lift(w, dt); ring(w, dt); place(w); let S = solids(w);
   for (const b of [p, ...w.items]) { if (b.held) continue; const m = b.ground && b.ground.mov ? w.mov[b.ground.mov] : null; if (m) { b.x += m.dx; b.y += m.dy; b.z += m.dz; } }
   for (const m of Object.values(w.mov)) for (const s of m.boxes) for (const b of [p, ...w.items]) if (!b.held && !b.ride && hit(b, s) && s.y1 - b.y < .6) { b.y = s.y1 + EPS; b.vy = Math.max(b.vy, 0); }
   if (inp.act) act(w, S), S = solids(w);
-  if (p.ride === 'sled') { const m = w.mov.sled; p.x += (m.x - p.x) * Math.min(1, dt * 12); p.y = m.y; p.z += (m.z - p.z) * Math.min(1, dt * 18); if (w.sled.mode !== 'charge') { p.x = m.x; p.z = m.z; } p.vx = p.vz = p.vy = 0; const to = w.sled.side ? Math.PI : 0; let d = to - p.dir; d = Math.atan2(Math.sin(d), Math.cos(d)); p.dir += d * Math.min(1, dt * 8); p.ground = m.boxes[0]; }
+  if (p.ride === 'sled') { const m = w.mov.sled; p.x += (m.x - p.x) * Math.min(1, dt * 12); p.y = m.y; p.z += (m.z - p.z) * Math.min(1, dt * 18); if (w.sled.mode !== 'charge') { p.x = m.x; p.z = m.z; } p.vx = p.vz = p.vy = 0; let d = -p.dir; d = Math.atan2(Math.sin(d), Math.cos(d)); p.dir += d * Math.min(1, dt * 8); p.ground = m.boxes[0]; }
   else if (p.ride !== 'cyc') {
-    const fly = p.ride === 'fly', tube = p.hold && p.hold.L, sp = tube ? 4.3 : p.hold ? 4.6 : 5, ml = Math.hypot(inp.mx || 0, inp.mz || 0), mx = ml > 1 ? inp.mx / ml : inp.mx || 0, mz = ml > 1 ? inp.mz / ml : inp.mz || 0, f = !p.ground && p.q && !fly ? inField(p) : null, acc = (p.ground ? 38 : 17) * dt; p.fl = f ? 1 : 0;
+    const fly = p.ride === 'fly', tube = p.hold && p.hold.L, sp = tube ? 4.3 : p.hold ? 4.6 : 5, ml = Math.hypot(inp.mx || 0, inp.mz || 0), mx = ml > 1 ? inp.mx / ml : inp.mx || 0, mz = ml > 1 ? inp.mz / ml : inp.mz || 0, f = !p.ground && p.q && !fly ? inField(w, p) : 0, acc = (p.ground ? 38 : 17) * dt; p.fl = f ? 1 : 0;
     if (!fly) { if (!f) p.vx = ap(p.vx, mx * sp, acc); p.vz = ap(p.vz, mz * sp, acc); if (ml > .1) { let d = Math.atan2(-mx, -mz) - p.dir; d = Math.atan2(Math.sin(d), Math.cos(d)); p.dir += d * (1 - Math.exp(-dt * 14)); } }
     p.air = p.ground ? 0 : p.air + dt; p.jb = inp.jump ? 0 : p.jb + dt; if (p.jb < .13 && p.air < .1 && !fly) { p.vy = p.hold ? 6.6 : JUMP; emit(w, 'jump'); p.jb = 9; p.air = 1; p.ground = null; }
-    p.vy -= G * dt; if (f) { const a = OM * p.q * f.s * dt, c = Math.cos(a), s = Math.sin(a), k = Math.exp(-dt * 1.15), vx = p.vx, vy = p.vy; p.vx = (vx * c - vy * s) * k; p.vy = (vx * s + vy * c) * k; }
+    p.vy -= G * dt; if (f) { const a = OM * p.q * f * dt, c = Math.cos(a), s = Math.sin(a), k = Math.exp(-dt * 1.15), vx = p.vx, vy = p.vy; p.vx = (vx * c - vy * s) * k; p.vy = (vx * s + vy * c) * k; }
     const R = K.RING; if (p.hold && p.hold.k === 'mag' && w.ring.on && p.vy < 0) { const r = Math.hypot(p.x - R.x, p.z - R.z), h = p.y + 1.5 - R.y; if (r < 3.6) { p.vy += -p.vy * G / 2.0 * dt * Math.exp(-((h / 2.5) ** 2)); if (Math.abs(h) < 4) { p.vx += (R.x - p.x) * 5 * dt; p.vz += (R.z - p.z) * 5 * dt; p.vx *= Math.exp(-dt * 2.2); p.vz *= Math.exp(-dt * 2.2); } } }
     p.vy = Math.max(p.vy, -34); const air = !p.ground, vy = p.vy, y0 = p.y, zf = p.z; p.landV = 0; move(w, p, S, dt, p);
-    if (fly) { const lv = K.ISLES[5].y + .04; if (y0 > lv && p.y <= lv && !p.ground) { const u = (y0 - lv) / (y0 - p.y), z = zf + (p.z - zf) * u; w.marks.push({ x: p.x, y: lv, z, k: w.s.b2, e: w.s.e2 }); if (w.marks.length > 8) w.marks.shift(); emit(w, 'mark', { x: p.x, y: lv, z }); } if (p.ground) { p.ride = null; w.cyc.mode = 'idle'; w.cyc.t = 0; p.vz *= .25; zap(w); if (p.z < -27) { emit(w, 'made'); if (pull(w, ['e2', 'b2'])) emit(w, 'bring'); } } else if (Math.abs(p.vz) < 1) p.ride = null; }
+    if (fly) { const lv = K.ISLES[5].y + .04; if (y0 > lv && p.y <= lv && !p.ground) { const u = (y0 - lv) / (y0 - p.y), z = zf + (p.z - zf) * u; w.marks.push({ x: p.x, y: lv, z, k: w.s.b2, e: w.s.e2 }); if (w.marks.length > 8) w.marks.shift(); emit(w, 'mark', { x: p.x, y: lv, z }); } if (p.ground) { p.ride = null; w.cyc.mode = 'idle'; w.cyc.t = 0; p.vz *= .25; zap(w); if (p.z < -77) { emit(w, 'made'); if (pull(w, ['e2', 'b2'])) emit(w, 'bring'); } } else if (Math.abs(p.vz) < 1) p.ride = null; }
     if (p.ground && air && vy < -2) emit(w, 'land', { v: -vy });
   }
   p.walk += p.ride ? 0 : Math.hypot(p.vx, p.vz) * dt; if (p.ground && p.ground.gnd) zap(w); p.trail = p.fl || p.ride === 'cyc' || p.ride === 'fly' ? 1 : Math.max(0, p.trail - dt * .9);
-  if (p.hold && p.hold.L && Math.hypot(p.x - 57, p.z - 6) > 17) { p.hold.at = 'rack'; p.hold = null; emit(w, 'set', {}); }
-  K.QUANTA.forEach((q, i) => { if (!w.got[i] && Math.hypot(p.x - q.x, p.z - q.z) < 1.5 && Math.abs(p.y - q.y) < 1.6) { w.got[i] = 1; w.have++; emit(w, 'quantum', { i, x: q.x, y: q.y + 1.1, z: q.z }); } });
+  if (p.hold && p.hold.L && w.room !== 2) { p.hold.at = 'rack'; p.hold = null; emit(w, 'set', {}); }
+  if (!p.q && !p.ride) { const d = K.DOMES.findIndex(d => Math.hypot(p.x - d.x, p.z - d.z) < 1.65 && Math.abs(p.y - d.y) < 1.2), c = K.CYC; if (d >= 0) { p.q = 1; emit(w, 'touch', { i: d }); } else if (Math.hypot(p.x - c.x, p.z - c.z) < 1 && Math.abs(p.y - c.y) < .6 && C.mode === 'idle') { p.q = 1; emit(w, 'touch', { i: 2 }); } }      // near anything positive he becomes positive too
+  K.QUANTA.forEach((q, i) => { if (!w.got[i] && (w.room > q.room || Math.hypot(p.x - q.x, p.z - q.z) < 1.5 && Math.abs(p.y - q.y) < 1.6)) { w.got[i] = 1; w.have++; emit(w, 'quantum', { i, x: q.x, y: q.y + 1.1, z: q.z }); } });
   for (const o of w.items) { // the magnet
     if (o.held) { o.x = p.x; o.y = p.y + 1.15; o.z = p.z; continue; } const R = K.RING, f = (o.ground ? 14 : .4) * dt; o.vx = ap(o.vx, 0, f); o.vz = ap(o.vz, 0, f); o.vy -= G * dt; if (w.ring.on && o.vy < 0 && Math.hypot(o.x - R.x, o.z - R.z) < 3.6) o.vy += -o.vy * G / 2.0 * dt * Math.exp(-(((o.y + .35 - R.y) / 2.5) ** 2)); const a = !o.ground, vy = o.vy; move(w, o, S, dt, o); if (o.ground && a && vy < -1.5) emit(w, 'thud', { o, v: -vy }); if (o.y < 52) { [o.x, o.y, o.z] = o.home; o.vx = o.vy = o.vz = 0; }
   }
   // Which part are we in; whoever falls is put back where he last stood firmly
-  const r = w.room; let to = r; if (p.z < -62) to = p.y > 60 ? 5 : r; else if (p.x < 46) to = 0; else if (p.x < 79 && p.y > 40) to = p.z > 2.4 && p.x < 70 ? 2 : p.z < -3 ? 1 : r === 0 || r > 2 ? 1 : r; else if (p.x >= 85 && p.z > -26) to = 3; else if (p.z < -27.5 && p.x > 84 && p.y < 45) to = p.ground || r === 4 ? 4 : r; else if (p.y > 60) to = 5; if (to !== r && !p.ride) { w.room = to; if (!w.seen[to]) { w.seen[to] = true; emit(w, 'room', { r: to }); } }
-  const low = w.lift.mode === 'go' ? -99 : p.x < 30 ? 33 : p.x < 48 ? 31.5 : p.z < -62 ? 53 : p.x > 84 && p.z < -20 ? 29 : 31; if (!p.ride || p.ride === 'fly') { if (p.y < low) respawn(w); else if (p.ground && !p.ground.mov && !p.ground.item && !p.ground.torus) { p.st = (p.st || 0) + dt; if (p.st > .35) { p.st = 0; const g = p.ground; if (g.r ? K.onIsle(g, p.x, p.z) && Math.hypot(p.x - g.x, p.z - g.z) < K.rimOf(g, Math.atan2(p.z - g.z, p.x - g.x)) - 1 : g.stair ? p.y < 66 : p.x > g.x0 + .5 && p.x < g.x1 - .5 && p.z > g.z0 + .5 && p.z < g.z1 - .5) p.safe = [p.x, p.y, p.z]; } } }
+  const r = w.room, to = K.roomAt(p.x, p.y, p.z, r, p.ground); if (to !== r && !p.ride) { w.room = to; if (!w.seen[to]) { w.seen[to] = true; emit(w, 'room', { r: to }); } }
+  const low = w.lift.mode === 'go' ? -99 : p.safe[1] - 11.4; if (!p.ride || p.ride === 'fly') { if (p.y < low) respawn(w); else if (p.ground && !p.ground.mov && !p.ground.item && !p.ground.torus) { p.st = (p.st || 0) + dt; if (p.st > .35) { p.st = 0; const g = p.ground; if (g.r ? K.onIsle(g, p.x, p.z) && Math.hypot(p.x - g.x, p.z - g.z) < K.rimOf(g, Math.atan2(p.z - g.z, p.x - g.x)) - 1 : g.stair ? p.y < 66 : p.x > g.x0 + .5 && p.x < g.x1 - .5 && p.z > g.z0 + .5 && p.z < g.z1 - .5) p.safe = [p.x, p.y, p.z]; } } }
   w.near = look(w);
 }

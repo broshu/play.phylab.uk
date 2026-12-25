@@ -4,7 +4,7 @@ Games whose rules happen to be the laws of physics. They are made to be fun firs
 
 - `public/index.html`: the home page, one full-screen picture per game
 - `public/<game>/`: one folder per game, which is also its address
-- `public/covers/`: one picture per game, 1920 × 1080
+- `public/covers/`: one picture per game, 1920 × 1080, and if needed a second one for upright phones (`-tall`, 1080 × 1920)
 - `games/<game>/`: the source of a game that has to be built first
 - `src/worker.js`: counts page openings for stats.phylab.uk
 
@@ -27,6 +27,8 @@ Edit the source in `games/daybreak/`, then, in that folder:
 - `npm run build`: writes `public/daybreak/app.js`. Commit it too: the site only serves what is in `public/`
 - `npm run music`: only when `music/daybreak.cpp` has changed. Needs g++ and ffmpeg
 
-Where things are: `level.js` the place, `world.js` the rules, `view1.js` and `view.js` the pictures, `main.js` camera and controls, `audio.js` sound.
+Where things are: `level.js` the place, `world.js` the rules, `view1.js` and `view.js` the machines, `kit.js` the buildings, `cloud.js` the thunderclouds, `isle.js` the islands, `sky.js` the sky and light of each part, `main.js` camera and controls, `audio.js` sound.
 
-Addresses for trying things out: `/daybreak/?room=4` starts at a part (1 to 6), `?q=0`, `1` or `2` sets the graphics.
+Three things hold in the whole level: positive is coral red, negative is azure, magnetism is violet. The six parts form one line, and none can be skipped. On the title screen a part can be chosen once it has been reached.
+
+Addresses for trying things out: `/daybreak/?room=4` starts at a part (1 to 6), reached or not, `?q=0`, `1` or `2` sets the graphics.

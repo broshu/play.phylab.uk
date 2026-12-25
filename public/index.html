@@ -9,7 +9,7 @@
 <meta property="og:description" content="Games you play in the browser, where the laws of physics are the rules.">
 <meta property="og:image" content="https://play.phylab.uk/covers/daybreak.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b1738">
+<meta name="theme-color" content="#2f8bea">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/title.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -21,9 +21,9 @@ section{position:relative;min-height:100vh;min-height:100svh;display:flex;align-
 section img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:78% 50%}
 section::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#10240fd9,#10240f66 38%,#10240f00 66%)}
 @media (max-aspect-ratio:1/1){section img{object-position:89% 50%}}
-.night img{object-position:62% 50%!important}
-.night::after{background:linear-gradient(62deg,#070d24e6,#070d2480 32%,#070d2400 56%)}
-@media (max-aspect-ratio:1/1){.night::after{background:linear-gradient(to top,#070d24e6,#070d2473 38%,#070d2400 66%)}}
+.day img{object-position:74% 50%}.day .text p{max-width:22em}
+.day::after{background:linear-gradient(52deg,#0f56b4e0,#1f78d694 27%,#2b86e200 50%)}
+@media (max-aspect-ratio:1/1){.day img{object-position:62% 50%}.day::after{background:linear-gradient(to top,#0f56b4eb,#1a6cc8ad 31%,#2b86e200 52%)}}
 .text{position:relative;z-index:1;padding:0 max(5vw,env(safe-area-inset-right)) max(8vh,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left))}
 h1,h2{font:400 clamp(56px,10vw,136px)/1 Title,Georgia,serif;letter-spacing:-.01em;text-shadow:0 2px 24px #0b1a3380}
 .text p{font-size:clamp(18px,1.7vw,24px);margin-top:16px;max-width:30em;text-shadow:0 1px 8px #0b1a3399}
@@ -36,11 +36,14 @@ h1,h2{font:400 clamp(56px,10vw,136px)/1 Title,Georgia,serif;letter-spacing:-.01e
 <body>
 <p class="site">play.phylab.uk</p>
 <main>
-  <section class="night">
-    <img src="/covers/daybreak.jpg" alt="A small yellow robot holds a big magnet over its head, in front of a glowing ring under the northern lights" width="1920" height="1080">
+  <section class="day">
+    <picture>
+      <source media="(max-aspect-ratio:1/1)" srcset="/covers/daybreak-tall.jpg" width="1080" height="1920">
+      <img src="/covers/daybreak.jpg" alt="A small yellow robot in front of a pink gate where lightning strikes all the time, between a red cloud marked plus and a white cloud marked minus" width="1920" height="1080">
+    </picture>
     <div class="text">
       <h1>Daybreak</h1>
-      <p>Sky Isles, Level 2. Carry three sparks through six machines, and bring back the sun.</p>
+      <p>Sky Isles, Level 2. Carry three sparks through six machines, and light a new sun.</p>
       <a class="play" href="/daybreak/">Play</a>
     </div>
   </section>
