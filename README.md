@@ -5,6 +5,7 @@ Games whose rules happen to be the laws of physics. They are made to be fun firs
 - `public/index.html`: the home page, one full-screen picture per game
 - `public/<game>/`: one folder per game, which is also its address
 - `public/covers/`: one picture per game, 1920 × 1080
+- `games/<game>/`: the source of a game that has to be built first
 - `src/worker.js`: counts page openings for stats.phylab.uk
 
 A push to `main` puts the site online (Cloudflare Workers Builds).
@@ -16,3 +17,16 @@ A push to `main` puts the site online (Cloudflare Workers Builds).
 3. Replace `<p class="soon">Coming soon</p>` with `<a class="play" href="/<game>/">Play</a>`.
 
 Single files must stay under 25 MiB (the Cloudflare limit for site files).
+
+## Daybreak (Sky Isles, Level 2)
+
+Edit the source in `games/daybreak/`, then, in that folder:
+
+- `npm install`, once
+- `npm test`: robots play every part by the rules alone, without pictures. They check that each part can be done, and only in the ways it should
+- `npm run build`: writes `public/daybreak/app.js`. Commit it too: the site only serves what is in `public/`
+- `npm run music`: only when `music/daybreak.cpp` has changed. Needs g++ and ffmpeg
+
+Where things are: `level.js` the place, `world.js` the rules, `view1.js` and `view.js` the pictures, `main.js` camera and controls, `audio.js` sound.
+
+Addresses for trying things out: `/daybreak/?room=4` starts at a part (1 to 6), `?q=0`, `1` or `2` sets the graphics.
