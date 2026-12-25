@@ -1,4 +1,4 @@
-# game.phylab.uk
+# play.phylab.uk
 
 Games whose rules happen to be the laws of physics. They are made to be fun first. Everything is in English.
 

@@ -1,12 +1,12 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // game.phylab.uk: games, in English. Everything in public/ is the site; a push to main puts it online.
-  "name": "game-phylab-uk",
+  // play.phylab.uk: games, in English. Everything in public/ is the site; a push to main puts it online.
+  "name": "play-phylab-uk",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "game.phylab.uk", "custom_domain": true }],
+  "routes": [{ "pattern": "play.phylab.uk", "custom_domain": true }],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

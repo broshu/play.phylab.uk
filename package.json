@@ -1,5 +1,5 @@
 {
-  "name": "game-phylab-uk",
+  "name": "play-phylab-uk",
   "private": true,
   "type": "module",
   "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy" },

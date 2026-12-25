@@ -1,4 +1,4 @@
-// game.phylab.uk: only page openings (and the visit counter) come here; every other file is served straight from public/.
+// play.phylab.uk: only page openings (and the visit counter) come here; every other file is served straight from public/.
 import { withCounter, hit } from "./visit.js";
 
 export default {
