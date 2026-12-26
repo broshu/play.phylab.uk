@@ -5,15 +5,17 @@ Games whose rules happen to be the laws of physics. They are made to be fun firs
 - `public/index.html`: the home page, where one chooses a level. It also shows how far the visitor has come (the levels keep that in the browser)
 - `public/<level>/`: one folder per level, which is also its address
 - `public/level.css`: the look of a level's page (title screen, hints, pause, end), shared by all levels
+- `public/stairs.js`: what one sees, and can play with, while a level loads: stairs that never end. Shared by all levels
 - `public/covers/`: `level-1.jpg`, `level-2.jpg` for the home page (1440 × 1620, with sky at the top and quiet ground at the lower left for the text); `<level>.jpg` (1920 × 1080) and `sky-isles.jpg` (the home page itself) for links shared elsewhere
 - `games/<level>/`: the source of a level, which has to be built first
+- `games/common/`: what the levels share
 - `src/worker.js`: counts page openings for stats.phylab.uk
 
 A push to `main` puts the site online (Cloudflare Workers Builds). Single files must stay under 25 MiB (the Cloudflare limit for site files).
 
 ## Adding a level
 
-1. Put its built files in `public/<level>/`, with `/level.css` for its page.
+1. Put its built files in `public/<level>/`, with `/level.css` for its page. While it loads it calls `stairs.set(0…1)`, and at the end `stairs.end()` and `stairs.gone()` (see `boot()` in `main.js`). The number in `data-level` chooses the look of the stairs.
 2. Copy an `<a class="level">` in `public/index.html`: address, picture, number, name, line, where it saves (`data-save`) and how many parts it has (`data-parts`).
 3. Let the "Next level" button at the end of the level before lead to it.
 

@@ -16,8 +16,6 @@
 <style>
 /* It is night when the level ends */
 #end{background:linear-gradient(90deg,#070d1fb3 0,#070d1f59 34cqw,#070d1f00 58cqw)}
-/* Loading */
-#orb{animation:fl 3s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-1.6cqh)}}
 </style>
 </head>
 <body data-s="load">
@@ -33,8 +31,9 @@
     <div id="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>Move</span><span><kbd>Space</kbd>Jump</span><span><kbd>E</kbd>Use</span><span><kbd>Mouse</kbd>Look</span><span><kbd>R</kbd>Restart this part</span></div></section>
   <section id="end"><div class="in"><h1>Good night</h1><div class="row"><a class="btn" id="next" href="/daybreak/">Next level</a><button class="sub" id="again">Play again</button><button class="sub home">Title screen</button><a class="sub" href="/">All levels</a></div></div></section>
   <section id="pz"><div><button class="btn" id="resume">Resume</button><button class="sub" id="redo">Restart this part &nbsp;<kbd>R</kbd></button><button class="sub home">Title screen</button></div><div class="opt"><button class="sub bFull">Full screen</button><button class="sub bQ">Graphics: Ultra</button><button class="sub bSnd">Sound: on</button></div></section>
-  <div id="load"><svg id="orb" viewBox="0 0 100 100"><path d="M8 42c8-9 24-12 42-12s34 3 42 12c-5 5-14 7-18 15-5 10-10 26-24 34-14-8-17-24-24-34-5-7-13-10-18-15z" fill="#8a7a72"/><path d="M8 42c8-9 24-12 42-12s34 3 42 12c-10 6-26 8-42 8S18 48 8 42z" fill="#8fbf4e"/><path d="M45 32l1.5-17h7L55 32z" fill="#fffaf0"/><path d="M45.6 26l.5-5h7.8l.5 5z" fill="#e8552f"/><path d="M45 15h10l-5-6z" fill="#2a7f86"/></svg><p>Loading <b style="font-weight:600">0</b>%</p><u><i></i></u></div>
+  <div id="load"><canvas id="toy" aria-label="An endless flight of stairs to play with"></canvas><p role="status">Loading</p></div>
 </div>
+<script src="/stairs.js" data-level="1"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

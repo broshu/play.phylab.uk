@@ -124,6 +124,7 @@ export class Post {
     const cd = clamp(W / this.cloudW, 1.5, 6); this.cl = rt(W / cd, H / cd, n); this.ry = rt(W / 4, H / 4); this.a = rt(W, H, n); this.late = rt(W, H); this.ao = rt(Math.ceil(W / 2), Math.ceil(H / 2), { ...n, type: T.UnsignedByteType, format: T.RedFormat });
     this.M.uRes.value.set(W, H); this.M.uCRes.value.set(this.cl.width, this.cl.height); const R = this.W / W; this.len = clamp(Math.ceil(8 * R * R), 8, 40); this.taa.uniforms.uBeta.value = (erf(.5 * R * 1.5133) * 1.17135 / R) ** 2;
   }
+  programs() { return [this.aoP, this.cloud, this.rays, this.comp, this.taa, this.dn, this.up, this.fin].map(m => { const s = new T.Scene(); s.add(new T.Mesh(tri, m)); return this.r.compileAsync(s, cam).catch(e => console.warn(e)); }); }      // built while loading
   run(m, target) { quad.material = m; this.r.setRenderTarget(target); this.r.render(scn, cam); }
   render(scene, camera, o) {
     const r = this.r, M = this.M, W = this.w, H = this.hh, P = camera.projectionMatrix, keep = P.clone(), f = ++this.fc, i = f % this.len + 1, J = this.jit = [hal(i, 2) - .5, hal(i, 3) - .5], main = this.main[this.k], prev = this.main[1 - this.k];

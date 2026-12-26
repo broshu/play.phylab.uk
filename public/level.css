@@ -53,8 +53,8 @@ h1{font:400 clamp(52px,17cqh,184px)/1 var(--t);letter-spacing:-.012em;margin:0 0
 #pz>div:first-child{display:grid;gap:1.6cqh;justify-items:center}
 [data-s=end] #end{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 1.6s,visibility 0s}
 #end{background:linear-gradient(90deg,#1a559699 0,#1a559640 32cqw,#1a559600 54cqw)}#end .in{position:absolute;left:max(7cqw,var(--sl));top:50%;transform:translateY(-50%)}#end h1{margin-bottom:5cqh}
-/* Loading */
-#load{position:absolute;inset:0;z-index:9;background:linear-gradient(#4a9ff0,#9ad4f8 58%,#ffe4c8);color:var(--dk);display:grid;place-content:center;justify-items:center;gap:4.4cqh;transition:opacity 1s,visibility 1s}body:not([data-s=load]) #load{opacity:0;visibility:hidden;pointer-events:none}
-#orb{width:15cqh;height:15cqh}
-#load p{font-size:clamp(14px,2.4cqh,22px);font-weight:600}#load u{display:block;width:min(46cqw,420px);height:3px;border-radius:3px;background:#1c315733;text-decoration:none;overflow:hidden}#load u i{display:block;height:100%;background:var(--dk);transform-origin:0 0;transform:scaleX(0);transition:transform .25s}
+/* Loading: the endless stairs (stairs.js) */
+#load{position:absolute;inset:0;z-index:9;background:linear-gradient(#4a9ff0,#9ad4f8 58%,#ffe4c8);color:var(--dk);transition:opacity .9s,visibility .9s}body:not([data-s=load]) #load{opacity:0;visibility:hidden;pointer-events:none}
+#toy{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}#toy.held{cursor:grabbing}#toy[hidden]{display:none}
+#load p{position:absolute;width:1px;height:1px;overflow:hidden}#load p.why{width:auto;height:auto;inset:46% 0 auto;text-align:center;font-size:clamp(16px,2.8cqh,26px);font-weight:600}
 .low #title .in{bottom:7cqh}.low #rooms{margin-top:3cqh}.low h1{margin-bottom:2.8cqh}

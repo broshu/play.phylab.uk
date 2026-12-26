@@ -18,8 +18,8 @@ export const sign = (q, s, t = .24, d = .16) => { const L = [rbox(s, s * t, s * 
 export class View1 extends Parts {
   constructor(scene, land) {
     super(scene); this.land = land; this.halo = new Halos(this, 170); this.bolts = new Bolts(this, 14, 16, .045, POS); this.wht = this.paint('#fdf4e8'); this.vio = this.paint(MAGC); this.cor = this.paint(POS); this.azu = this.paint(NEG); this.white = this.glow('#ffffff', 1.5);
-    this.buildings(); this.way(); this.leap(); this.quanta(); this.storm(); this.rail(); this.castles();
   }
+  stages() { return ['buildings', 'way', 'leap', 'quanta', 'storm', 'rail', 'castles']; } // built one after the other while the level loads
   // A bar magnet, north end towards -z
   bar(w, h, l, to = this.g) {
     const g = this.group(0, 0, 0, to), c = Math.min(w, h) * .09, k = Math.min(h * .72, l * .34); for (const [z, m] of [[-l / 4, this.vio], [l / 4, this.wht]]) this.add(at(rbox(w, h, l / 2, c), 0, 0, z), m, { to: g }); this.add(merge([rbox(w * 1.02, h * 1.03, l * .03, .012), ...[-1, 1].map(s => at(rbox(w * 1.02, h * 1.03, l * .018, .01), 0, 0, s * l * .455))]), this.gold, { to: g });

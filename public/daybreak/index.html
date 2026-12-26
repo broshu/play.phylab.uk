@@ -18,8 +18,6 @@
 #gems{position:absolute;left:max(2cqw,var(--sl));top:max(2.6cqh,var(--st));display:flex;gap:.34em;font-size:clamp(20px,3.7cqh,36px)}
 #gems{filter:drop-shadow(0 1px 3px #0f3a6a80)}#gems i{width:.72em;height:1em;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#fffaf04d;transition:background .4s,filter .4s}
 #gems i[data-v=out]{background:linear-gradient(105deg,#fffaf0c0 0 38%,#fffaf08c 39%)}#gems i[data-v=in]{background:linear-gradient(105deg,#fff0c4 0 38%,#ffb636 39% 62%,#e98a12 63%)}
-/* Loading */
-#orb .pu{animation:pu 2.4s ease-in-out infinite}@keyframes pu{50%{opacity:.45}}
 </style>
 </head>
 <body data-s="load">
@@ -35,8 +33,9 @@
     <div id="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>Move</span><span><kbd>Space</kbd>Jump</span><span><kbd>E</kbd>Use</span><span><kbd>Mouse</kbd>Look</span><span><kbd>R</kbd>Restart this part</span></div></section>
   <section id="end"><div class="in"><h1>Good morning</h1><div class="row"><button class="btn" id="again">Play again</button><button class="sub home">Title screen</button><a class="sub" href="/">All levels</a></div></div></section>
   <section id="pz"><div><button class="btn" id="resume">Resume</button><button class="sub" id="redo">Restart this part &nbsp;<kbd>R</kbd></button><button class="sub home">Title screen</button></div><div class="opt"><button class="sub bFull">Full screen</button><button class="sub bQ">Graphics: Ultra</button><button class="sub bSnd">Sound: on</button></div></section>
-  <div id="load"><svg id="orb" viewBox="0 0 100 100"><g fill="none" stroke-width="5"><g stroke="#8b45ff" stroke-width="4"><ellipse cx="50" cy="35" rx="11" ry="7"/><ellipse cx="14" cy="50" rx="5" ry="13"/><ellipse cx="86" cy="50" rx="5" ry="13"/></g><ellipse class="pu" cx="50" cy="50" rx="36" ry="15" stroke="#ffb52e"/><ellipse cx="50" cy="65" rx="12" ry="8" stroke="#8b45ff" stroke-width="4"/></g></svg><p>Loading <b style="font-weight:600">0</b>%</p><u><i></i></u></div>
+  <div id="load"><canvas id="toy" aria-label="An endless flight of stairs to play with"></canvas><p role="status">Loading</p></div>
 </div>
+<script src="/stairs.js" data-level="2"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

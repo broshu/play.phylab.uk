@@ -10,9 +10,10 @@ import { Walker } from './walker.js';
 import { View } from './view.js';
 import { Sound } from './audio.js';
 import { pickAll } from './lod.js';
+import { rest, settled, drawAll, speed } from '../../common/loading.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], qs = new URLSearchParams(location.search), TEST = qs.has('test'), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), D = Math.PI / 180, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = (dt, r) => 1 - Math.exp(-dt * r);
-const canvas = $('#c'), sorry = () => { document.body.dataset.s = 'load'; $('#load p').textContent = 'This device cannot run the game'; };
+const canvas = $('#c'), sorry = () => { document.body.dataset.s = 'load'; window.stairs?.no('This device cannot run the game'); };
 let R; try { R = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); } catch (e) { sorry(); throw e; }
 R.toneMapping = T.NoToneMapping; R.outputColorSpace = T.LinearSRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.autoClear = false; R.setPixelRatio(1);
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(52, 1.6, .12, 9000), post = new Post(R), snd = new Sound();
@@ -23,7 +24,7 @@ let sky, land, view, hero, w = create(0), skyT = 0, state = 'load', paused = fal
 const AV = [[0, -1.7, 1.7, -17, -12.6], [0, 4.4, 6.6, -5.1, -2.9], [0, 8.3, 10.9, -10.4, -8.4], [0, 10.6, 11.9, -7.8, -6.6], [0, -12.4, -11.2, -2.6, -1.4], [0, -11.8, -10.2, -.4, .8], [0, -9.9, -8.5, 2.8, 4.2], [1, -3, 4, -91.5, -84.5], [1, -4.4, -3.8, -87.7, -87.1], [1, 4.8, 5.4, -88.9, -88.3], [1, .3, 3.7, -77.4, -73.6], [1, 9.1, 12.9, -89.9, -86.1], [1, 7.8, 9.6, -91.5, -89.7], [1, 12.9, 14.7, -91.5, -89.7], [1, 7.8, 9.6, -100.2, -98.4], [1, 12.9, 14.7, -100.2, -98.4], [1, -10.4, -8.6, -91.8, -87.6], [1, 6.2, 8.6, -79, -77.8], [1, -2.7, -2.1, -93.5, -92.9], [2, 9.2, 13.4, -112.6, -108.5], [2, 9.5, 13.1, -118.4, -114.8], [2, 7, 15.6, -129.3, -119.7], [2, 14.1, 14.9, -115.8, -115], [2, 3, 4.2, -127.2, -126], [3, 55, 59.8, -185.8, -181], [3, 53, 54.2, -179.8, -178.6]];
 const avoid = (i, x, z, m) => AV.some(a => a[0] === i && x > a[1] - m && x < a[2] + m && z > a[3] - m && z < a[4] + m) || (i === 0 && Math.abs(x + Math.sin(z * .5) * .5) < .55 + m && z < 9.5 && z > -13 && Math.sin(z * 2.3 + x * 5) > -.55);
 export async function load(tick) {
-  await makeNoise(p => tick(p * .40)); sky = makeSky(R); scene.add(sky.mesh); await tick(.46); land = new Land(scene, avoid); land.gd = Q[qn].gd; await tick(.64); view = new View(scene); await tick(.76); hero = new Walker(scene); await tick(.80);
+  await makeNoise(p => tick(p * .45)); sky = makeSky(R); scene.add(sky.mesh); await tick(.52); land = new Land(scene); await tick(.62); await land.grass(avoid, rest); land.gd = Q[qn].gd; await tick(.84); view = new View(scene); await tick(.98); hero = new Walker(scene); await tick(1);
 }
 
 // ———————————— Camera ————————————
@@ -183,19 +184,20 @@ function resize() {
 addEventListener('resize', resize);
 // While loading, time a frame of the heaviest places to learn how many pixels this device can draw; while playing, adjust by how long frames really take
 const gl = R.getContext(), px4 = new Uint8Array(4), done = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px4), FIX = +qs.get('scale') || 0;
-const perf = { a: 5, c: 5, lat: [], fi: [], n: 0, hold: 0 };      // one frame takes about a + c × million inner pixels (ms)
+const perf = { a: 5, c: 5, lat: [], fi: [], n: 0, hold: 0 }, fast = speed('sky-isles-lighthouse-speed', gl);      // one frame takes about a + c × million inner pixels (ms)
+addEventListener('pagehide', () => { if (state !== 'load' && !FIX) fast.set(qn, perf.a, perf.c); });
 const mpx = () => canvas.width * canvas.height / 1e6, want = ms => Math.sqrt(Math.max(.02, (ms - perf.a) / perf.c) / mpx());
 const pick = () => { const q = Q[qn], a = want(q.ms); return clamp(a >= q.lo ? a : Math.max(Math.min(q.lo, want(q.slow)), Math.min(q.min, want(q.slow * 1.5))), .34, 1); };
 function fit() { const s = FIX || pick(); if (post.dirty || Math.abs(s - post.scale) > .02) { post.scale = s; post.dirty = false; post.alloc(); } }
-async function warm(tick) { // draw everything once, so that nothing has to be prepared during play
-  const vis = [], cull = []; tickWorld(.016, { cut: true }); scene.traverse(o => { if (!o.visible) { vis.push(o); o.visible = true; } if (o.frustumCulled) { cull.push(o); o.frustumCulled = false; } });
-  try { await Promise.race([R.compileAsync(scene, cam), new Promise(r => setTimeout(r, 25000))]); } catch (e) { console.warn(e); } await tick(.86); const s = post.scale; post.scale = .12; post.alloc(); draw(true); await tick(.89); draw(true); done(); post.scale = s; post.alloc(); vis.forEach(o => o.visible = false); cull.forEach(o => o.frustumCulled = true); await tick(.91);
+async function warm(say) { // draw everything once, so that nothing has to be prepared during play
+  tickWorld(.016, { cut: true }); const s = post.scale; post.scale = .12; post.alloc(); await drawAll({ R, scene, cam, post, draw: () => draw(true), say }); post.scale = s; post.alloc();
 }
-async function calibrate(tick) {
-  if (FIX) return; const mp = mpx(), t0 = performance.now(), B = [0, 1, 2, 5, 6]; let worst = 0, at = 1, n = 0; const set = s => { post.scale = s; post.alloc(); return mp * s * s; };
-  const cost = q => { w = create(q); C.cut = true; tickWorld(.016, { cut: true }); draw(true); done(); let m = 1e9; for (let i = 0; i < 4; i++) { const t = performance.now(); draw(false); done(); m = Math.min(m, performance.now() - t); } return m; };
-  const s0 = Math.min(.5, Math.sqrt(1 / mp)), p0 = set(s0); for (const q of B) { const m = cost(q); if (m > worst) { worst = m; at = q; } await tick(.91 + .09 * ++n / (B.length + 1)); if (m > 120 || performance.now() - t0 > 8000) break; }
-  if (worst < 70) { const p1 = set(Math.min(1, s0 * 1.7)), m1 = cost(at); perf.c = Math.max(.4, (m1 - worst) / (p1 - p0)); perf.a = Math.max(.5, worst - perf.c * p0); } else { perf.a = 0; perf.c = worst / p0; } perf.a = Math.min(perf.a, 12); perf.t = Math.round(performance.now() - t0); post.dirty = true; fit(); await tick(1);
+async function calibrate(say) {
+  if (FIX) return; const old = fast.get(qn); if (old) { perf.a = old.a; perf.c = old.c; post.dirty = true; return fit(); }
+  const mp = mpx(), t0 = performance.now(), B = [0, 1, 2, 5, 6]; let worst = 0, at = 1, n = 0; const set = s => { post.scale = s; post.alloc(); return mp * s * s; };
+  const cost = async q => { w = create(q); C.cut = true; tickWorld(.016, { cut: true }); draw(true); await settled(gl); let m = 1e9; for (let i = 0; i < 4; i++) { const t = performance.now(); draw(false); done(); m = Math.min(m, performance.now() - t); await rest(); if (m > 250) break; } return m; };
+  const s0 = Math.min(.5, Math.sqrt(1 / mp)), p0 = set(s0); for (const q of B) { const m = await cost(q); if (m > worst) { worst = m; at = q; } await say(++n / (B.length + 1)); if (m > 120 || performance.now() - t0 > 8000) break; }
+  if (worst < 70) { const p1 = set(Math.min(1, s0 * 1.7)), m1 = await cost(at); perf.c = Math.max(.4, (m1 - worst) / (p1 - p0)); perf.a = Math.max(.5, worst - perf.c * p0); } else { perf.a = 0; perf.c = worst / p0; } perf.a = Math.min(perf.a, 12); perf.t = Math.round(performance.now() - t0); post.dirty = true; fit(); fast.set(qn, perf.a, perf.c); await say(1);
 }
 function probe() { // from handing a frame over until it is drawn
   const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!s) return; gl.flush(); const t0 = performance.now(), poll = () => { const d = performance.now() - t0; if (gl.getSyncParameter(s, gl.SYNC_STATUS) === gl.SIGNALED || d > 400) { gl.deleteSync(s); perf.lat.push(d); } else setTimeout(poll, 1); }; setTimeout(poll, 1);
@@ -210,9 +212,9 @@ canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); const k =
 // ———————————— Main loop ————————————
 export function sim(dt) { const [mx, mz] = moveIn(), n = Math.max(1, Math.ceil(dt * 118)), h = dt / n; for (let i = 0; i < n; i++) { step(w, { mx, mz, jump: inp.jump, act: inp.act }, h); inp.jump = inp.act = false; } events(); }
 let last = 0; function loop(now) { requestAnimationFrame(loop); const dt = clamp((now - last) / 1000, .001, .05); last = now; gamepad(dt); if (paused) return; sim(dt); tickWorld(dt); nudge(dt); tip(); if (!window.NODRAW) draw(); snd.update(dt, w, state); adapt(dt); }
-async function boot() {
-  quality(qn); const bar = $('#load i'), pc = $('#load b'), prog = [0, 0], show = () => { const p = prog[0] * .8 + prog[1] * .2; bar.style.transform = `scaleX(${p})`; pc.textContent = Math.round(p * 100); }, tick = async p => { prog[0] = p; show(); await new Promise(r => setTimeout(r)); }; const mus = snd.load(p => { prog[1] = p; show(); });
-  await tick(.01); await load(tick); await warm(tick); await calibrate(tick); await mus; prog[1] = 1; show(); last = performance.now(); movedIn(); menu(); if (qs.has('room')) start(clamp(+qs.get('room') - 1 || 0, 0, 8)); requestAnimationFrame(loop);
+async function boot() { // meanwhile the page shows the endless stairs (stairs.js)
+  quality(qn); const S = window.stairs, tick = async p => { S?.set(p); await rest(); }, part = (a, b) => p => tick(a + (b - a) * p); snd.load();
+  await tick(.01); await load(part(.01, .34)); await warm(part(.34, .88)); await calibrate(part(.88, 1)); movedIn(); await S?.end(); menu(); C.fade = 0; if (qs.has('room')) start(clamp(+qs.get('room') - 1 || 0, 0, 8)); last = performance.now(); requestAnimationFrame(loop); S?.gone();
 }
 const API = { T, U, R, C, V, K, post, scene, cam, perf, keys, inp, joy, store, load, sim, tickWorld, nudge, draw, start, again, pause, menu, press, turn, tip, resize, snd, get w() { return w; }, set w(v) { w = v; }, get hero() { return hero; }, get view() { return view; }, get state() { return state; }, set state(v) { state = v; }, get paused() { return paused; }, get peek() { return peek; }, set stay(v) { stay = v; }, set sky(v) { skyT = v; }, step, create, enter, zone, setTouch: useTouch };
 window.G3 = API; if (!TEST) boot().catch(e => { console.error(e); sorry(); });
