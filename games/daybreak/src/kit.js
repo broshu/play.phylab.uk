@@ -1,9 +1,16 @@
 // Buildings: plain walls in three tones, white trims, coloured roofs, gold on top. Every island has its own colours
 import * as T from 'three';
 import { merge, col, lerp } from './gfx.js';
+import { SOFT } from './look.js';
 import { V, TAU, rbox, at, cyl, tor, sph, lathe, rod, pipe, curve, rx, ry, rz, noUv } from './parts.js';
 //            top        side east/west  side north/south  below     openings   roof
-export const PAL = [
+export const PAL = SOFT ? [
+  { t: '#fff0d6', x: '#ffdcb4', z: '#f7bd9c', u: '#dc9f98', o: '#73528a', d: '#48b4aa' },      // Leap: cream and peach, teal roofs
+  { t: '#ffe9ec', x: '#fcd2dc', z: '#f1b4c8', u: '#c698ba', o: '#624a94', d: '#ffd88a' },      // Storm: rose, golden roofs
+  { t: '#fff4cc', x: '#ffe59c', z: '#f8c872', u: '#daac74', o: '#357a88', d: '#46a89e' },      // Rail: butter, sea-green roofs
+  { t: '#e5f9f3', x: '#c4ede3', z: '#9edad1', u: '#80bcc2', o: '#356480', d: '#ffdc98' },      // Spiral: mint, golden roofs
+  { t: '#ffeae2', x: '#ffd7ca', z: '#f7b4a8', u: '#d698a4', o: '#6e5094', d: '#6ec8ae' },      // Fountain: shell pink, mint roofs
+  { t: '#f5efff', x: '#e8deff', z: '#cebdf6', u: '#a997da', o: '#4f439a', d: '#ffd88a' }] : [     // Ring: white and lilac, golden roofs
   { t: '#ffe6c2', x: '#ffd2a2', z: '#f3a986', u: '#d98d86', o: '#6d4a7a', d: '#3aaea6' },      // Leap: cream and peach, teal roofs
   { t: '#ffdbe0', x: '#f8b9c9', z: '#e58fae', u: '#b57aa4', o: '#583f86', d: '#ffd074' },      // Storm: rose, golden roofs
   { t: '#fff0bf', x: '#ffdc82', z: '#f4b656', u: '#d39a62', o: '#2d6f7c', d: '#2f9a94' },      // Rail: butter, sea-green roofs
@@ -50,5 +57,5 @@ export class Kit {
       if (i > 5 && i % 3 === 1) { const t = (a + b) / 2, h = top - 64 - 1.1; for (const [r, s] of [[r1, 1], [r0, -1]]) { const [x, z] = pt(r, t), g = ext(arch(new T.Shape(), .62, Math.min(h, 3.2), 0), .08), q = arch(new T.Shape(), .62, Math.min(h, 3.2), 0, .12); q.holes.push(arch(new T.Path(), .62, Math.min(h, 3.2), 0)); const yaw = Math.atan2(x * s, z * s); this.add('o', at(ry(g, yaw), R.x + x, 64.3, R.z + z)); this.add('t', at(ry(ext(q, .18), yaw), R.x + x, 64.3, R.z + z)); } } }
     return this;
   }
-  done(o = {}) { const v = this.v, p = this.p, m = this.m = { w: v.wall(p, o.far ? { joints: 0 } : {}), t: v.trim, o: v.paint(p.o, .75), d: v.glaze(p.d), g: v.gold }; for (const k in this.L) if (this.L[k].length) (v.built ||= []).push(Object.assign(v.add(merge(this.L[k]), m[k], o), { far: o.far })); this.L = { w: [], t: [], o: [], d: [], g: [] }; return this; }
+  done(o = {}) { const v = this.v, p = this.p, m = this.m = { w: v.wall(p, o.far ? { joints: 0 } : { foot: o.foot }), t: o.foot ? v.trimF : v.trim, o: v.paint(p.o, .75), d: v.glaze(p.d), g: v.gold }; for (const k in this.L) if (this.L[k].length) (v.built ||= []).push(Object.assign(v.add(merge(this.L[k]), m[k], o), { far: o.far })); this.L = { w: [], t: [], o: [], d: [], g: [] }; return this; }
 }

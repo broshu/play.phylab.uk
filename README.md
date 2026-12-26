@@ -49,8 +49,17 @@ The level was first at phylab.uk/labs/cn/sky-isles/. That address forwards here 
 
 ## Daybreak (Sky Isles, Level 2)
 
+Before the first gate there are two bridges that hang too low, and one energy block. In the first socket the block strengthens a magnet, and the magnet pulls the iron bridge up. In the second it strengthens an electric field, and the field lifts the charged bridge. Nothing else is asked there. Then six parts in one line, and none can be skipped:
+
+1. Leap: once charged, he is carried sideways across a gap full of magnetic field. For the second gap the magnets have to be turned round
+2. Storm: a positive sled between two clouds and through magnets. It flies straight only when the electric and the magnetic push are equal
+3. Rail: an accelerator that throws the robot himself. The current changes direction on a steady beat and pushes him only in the gaps between tubes, so every tube has to take exactly one beat: lengths as 1 : √2 : √3 : 2. In the rack the roots are the diagonals of a square and of a cube. Too slow, and he falls short
+4. Spiral: a cyclotron throws him. How far depends on the magnet alone, so every block belongs there
+5. Fountain: a magnetic lens gathers sparks that spread from one point, and two pinched ends hold them
+6. Ring: a ring has no ends to leak from, but it still leaks until its field is twisted
+
+Three things hold in the whole level: positive is coral red, negative is azure, magnetism is violet. On the title screen a part can be chosen once it has been reached.
+
 `npm test`: robots play every part by the rules alone, without pictures. They check that each part can be done, and only in the ways it should.
 
-It has a few more files than the others: `view1.js` more machines, `kit.js` the buildings, `cloud.js` the thunderclouds.
-
-Three things hold in the whole level: positive is coral red, negative is azure, magnetism is violet. The six parts form one line, and none can be skipped. On the title screen a part can be chosen once it has been reached.
+It has a few more files than the others: `opening.js` the two bridges, `view1.js` the first machines, `linac.js` the accelerator, `kit.js` the buildings, `cloud.js` the thunderclouds, `ink.js` the colours of charges and fields. `/daybreak/?look=b` shows a second, softer look, to compare (`look.js`).

@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { U, LIB, shared, clamp } from './gfx.js';
 import { cloudU, SKYFN, skyU } from './sky.js';
+import { SOFT } from './look.js';
 const tri = new T.BufferGeometry(); tri.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); tri.setAttribute('uv', new T.BufferAttribute(new Float32Array([0, 0, 2, 0, 0, 2]), 2));
 const cam = new T.OrthographicCamera(), scn = new T.Scene(), quad = new T.Mesh(tri); quad.frustumCulled = false; scn.add(quad);
 const VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -95,8 +96,8 @@ export class Post {
         vec3 A=(j+k+l+m)*.25,B=(a+b+d+e)*.25,C=(b+c+e+f)*.25,D=(d+e+g+h)*.25,E=(e+f+h+i)*.25;if(first>.5){float wa=K(A)*.5,wb=K(B)*.125,wc=K(C)*.125,wd=K(D)*.125,we=K(E)*.125;gl_FragColor=vec4((A*wa+B*wb+C*wc+D*wd+E*we)/(wa+wb+wc+wd+we),1.);}else gl_FragColor=vec4(A*.5+(B+C+D+E)*.125,1.);}`, { t: V(null), px: V(new T.Vector2()), first: V(0), ...(this.L = { tLate: V(null), uJl: V(new T.Vector2()), uExp: V(1) }) });
     this.up = pass(`uniform sampler2D t,tb;uniform vec2 px;uniform float k;void main(){vec3 s=vec3(0.);for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)s+=textureLod(t,vUv+px*vec2(i,j),0.).rgb*float((2-abs(i))*(2-abs(j)));gl_FragColor=vec4(textureLod(tb,vUv,0.).rgb+s/16.*k,1.);}`, { t: V(null), tb: V(null), px: V(new T.Vector2()), k: V(1) });
     // —— Final: sharpening, bloom, lens flare, tone, vignette ——
-    this.F = { tCol: V(null), tBl: V(null), ...this.L, uBloom: V(.085), uAsp: V(1.6), uFade: V(new T.Vector4(0, 0, 0, 0)), uVig: V(1), uSS: V(new T.Vector3()), uSunC: U.uSunC, uFlare: V(0), uSh: V(.8) };
-    this.fin = pass(`uniform sampler2D tCol,tBl,tLate;uniform vec2 uJl;uniform float uExp,uBloom,uAsp,uVig,uFlare,uSh;uniform vec4 uFade;uniform vec3 uSS,uSunC;
+    this.F = { tCol: V(null), tBl: V(null), ...this.L, uBloom: V(.085), uAsp: V(1.6), uFade: V(new T.Vector4(0, 0, 0, 0)), uVig: V(1), uSS: V(new T.Vector3()), uSunC: U.uSunC, uFlare: V(0), uSh: V(.8), uGrade: V(SOFT ? new T.Vector2(1.17, .28) : new T.Vector2(1.30, .30)), uLift: V(SOFT ? new T.Color(.012, .010, .020) : new T.Color(0, 0, 0)) };
+    this.fin = pass(`uniform sampler2D tCol,tBl,tLate;uniform vec2 uJl;uniform float uExp,uBloom,uAsp,uVig,uFlare,uSh;uniform vec4 uFade;uniform vec3 uSS,uSunC,uLift;uniform vec2 uGrade;
       vec3 aces(vec3 v){v=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*v;vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.4329510)+.238081;return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a/b),0.,1.);}
       float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
       vec3 G(ivec2 p){return texelFetch(tCol,clamp(p,ivec2(0),textureSize(tCol,0)-1),0).rgb;}
@@ -108,7 +109,7 @@ export class Post {
         // Lens flare
         if(uFlare>.001){vec2 s=uSS.xy-.5;vec3 f=vec3(0.);for(int i=0;i<5;i++){float k=float(i);vec2 p=.5-s*(.35+k*.42-.9*step(3.5,k));vec2 q=(u-p)*vec2(uAsp,1.);float R=.028+.03*mod(k*1.7,2.);float m=smoothstep(R,R*.86,length(q))*(.35+.65*smoothstep(0.,R,length(q)));f+=m*mix(vec3(1.,.55,.3),vec3(.35,.7,1.),fract(k*.37))*.012;}vec2 q=(u-uSS.xy)*vec2(uAsp,1.);f+=vec3(1.,.75,.5)*exp(-abs(q.y)*90.)*exp(-abs(q.x)*2.6)*.10;c+=f*uSunC*uFlare*uExp;}
         c*=mix(1.,1.-smoothstep(.12,.75,r2)*.75,uVig);
-        c=aces(c*1.12);float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,1.30),0.);c=mix(c,c*c*(3.-2.*c),.30);
+        c=aces(c*1.12);float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,uGrade.x),0.);c=mix(c,c*c*(3.-2.*c),uGrade.y);c=mix(c,1.-(1.-c)*(1.-uLift),1.-smoothstep(0.,.75,l));
         c=pow(max(c,0.),vec3(1./2.2))+(h(gl_FragCoord.xy)-.5)/255.;c=mix(c,uFade.rgb,uFade.a);gl_FragColor=vec4(c,1.);}`, this.F);
     this.pvp = new T.Matrix4();
   }

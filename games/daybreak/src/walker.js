@@ -1,6 +1,6 @@
 // The robot: walking, jumping, carrying and riding, an antenna on a spring, a scarf of simulated cloth
 import * as T from 'three';
-import { U, phys, col, lerp, clamp } from './gfx.js';
+import { U, phys, col, lerp, clamp, sm } from './gfx.js';
 const TAU6 = Math.PI / 3, V = (x, y, z) => new T.Vector3(x, y, z), cap = (r, l) => new T.CapsuleGeometry(r, l, 6, 14);
 export class Walker {
   constructor(scene) {
@@ -42,12 +42,14 @@ export class Walker {
   }
   setLimb(o, a, b, r) { const d = b.clone().sub(a), l = Math.max(.02, d.length()); o.position.copy(a).addScaledVector(d, .5); o.scale.set(1, l / (1 + 2 * r), 1); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); }
   update(w, dt, o = {}) {
-    const p = w.p, A = this.a, k = r => 1 - Math.exp(-dt * r), t = this.t += dt, bv = 0, sp = Math.hypot(p.vx, p.vz), wet = false, whirl = p.ride === 'cyc';
-    A.sp += ((p.ground || wet ? Math.min(1, (o.moving ? 1 : 0) * sp / 4 + (bv && !o.moving ? 0 : 0)) : 0) - A.sp) * k(12); A.air += ((p.ground || wet ? 0 : 1) - A.air) * k(p.ground ? 18 : 10); A.hold += ((p.hold ? 1 : 0) - A.hold) * k(14); A.swim += ((wet ? 1 : 0) - A.swim) * k(8); A.cheer += ((o.cheer ? 1 : 0) - A.cheer) * k(3);
+    const p = w.p, A = this.a, k = r => 1 - Math.exp(-dt * r), t = this.t += dt, bv = 0, sp = Math.hypot(p.vx, p.vz), wet = false, whirl = p.ride === 'cyc', dive = p.ride === 'linac' ? -1.107 : p.ride === 'toss' ? -1.107 - (Math.PI * 2 - 1.107) * sm(.12, 1.0, p.toss) : 0;
+    A.sp += ((p.ground || wet ? Math.min(1, (o.moving ? 1 : 0) * sp / 4 + (bv && !o.moving ? 0 : 0)) : 0) - A.sp) * k(12); A.air += ((p.ground || wet ? 0 : 1) - A.air) * k(p.ground ? 18 : 10); A.hold += ((p.hold ? 1 : 0) - A.hold) * k(14); A.swim += ((wet ? 1 : 0) - A.swim) * k(8); A.cheer += ((o.cheer || p.ride === 'linac' || p.ride === 'toss' ? 1 : 0) - A.cheer) * k(p.ride ? 7 : 3);
     if (o.land) A.crv += Math.min(8, o.land * .55); A.crv += (-A.cr * 230 - A.crv * 17) * dt; A.cr = clamp(A.cr + A.crv * dt, -.4, .7);
     // The drawn height follows the rules, with the little steps filtered out
     const jump = Math.abs(p.y - A.y) > 1.5; A.y = jump ? p.y : A.y + (p.y - A.y) * k(p.ground && !p.ground.mov ? 26 : 60); this.root.position.set(p.x, A.y + (wet ? Math.sin(t * 2.2) * .03 : 0), p.z); this.root.rotation.y = p.dir;
     const ph = p.walk * 4.5, am = A.sp * (1 - A.swim * .4), bob = Math.abs(Math.sin(ph)) * .05 * am, lean = am * .12 + A.swim * .35 - A.hold * .06; A.lean += (lean - A.lean) * k(10); A.whirl = (A.whirl || 0) + ((whirl ? 1 : 0) - (A.whirl || 0)) * k(5); A.roll = (A.roll || 0) + (clamp(o.roll || 0, -.5, .5) - (A.roll || 0)) * k(7); this.tilt.rotation.set(-A.lean + clamp(p.vy, -8, 8) * .012 * A.air - .5 * A.whirl * clamp(sp / 14), 0, Math.sin(ph) * .045 * am + A.roll);
+    { // in the accelerator he lies along it, head first; in flight he turns over once and comes down on his feet
+      if (p.ride === 'linac') A.dive = (A.dive || 0) + (dive - (A.dive || 0)) * k(5); else A.dive = dive; const d = A.dive, c = .62; if (d) { this.tilt.rotation.x = d + this.tilt.rotation.x * .2; this.tilt.position.set(0, c - c * Math.cos(d), -c * Math.sin(d)); } else this.tilt.position.set(0, 0, 0); }
     const cr = clamp(A.cr + .02 + Math.sin(t * 2.1) * .012 * (1 - am) - A.air * .07, -.2, .5), by = -.055 - cr * .30 + bob; this.bodyG.position.set(0, by, 0); this.bodyG.scale.set(1 + cr * .18, 1 - cr * .26, 1 + cr * .18); this.bodyG.rotation.y = Math.sin(ph) * .10 * am;
     // legs
     for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, q = ph + i * Math.PI, sw = A.swim, fz = lerp(-Math.sin(q) * .24 * am, .22 + Math.sin(t * 9 + i * Math.PI) * .16, sw), fy = lerp(Math.max(0, Math.cos(q)) * .15 * am + .045 + A.air * (.10 + .05 * i), .06 + Math.cos(t * 9 + i * Math.PI) * .07, sw), f = V(s * .125, fy, fz + A.air * (i ? .10 : -.08)); this.foot[i].position.copy(f); this.foot[i].rotation.set(clamp(-Math.sin(q - .6) * .5 * am + A.air * .35 + sw * .8, -.7, 1.1), -s * .12, 0); this.setLimb(this.leg[i], V(s * .12, .27 + by, .01), f.clone().add(V(0, .05, 0)), .062); }

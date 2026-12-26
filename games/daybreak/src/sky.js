@@ -1,15 +1,24 @@
 // The sky: gradient, moon or sun, stars, thin clouds, distant towers of cloud, aurora. One set of colours per mood, blended
 import * as T from 'three';
 import { U, LIB, shared, col, lerp, sm } from './gfx.js';
+import { SOFT } from './look.js';
 const D = Math.PI / 180, dir = (az, el) => new T.Vector3(Math.sin(az * D) * Math.cos(el * D), Math.sin(el * D), -Math.cos(az * D) * Math.cos(el * D));
 //          zenith     middle     horizon    below      light from      light           haze       haze to sun  [haze, falloff, base, limit]  ambient up/down          cloud lit         cloud shade       [cloud top, relief, depth, density]  accent   [stars, aurora, storm, cirrus]  exposure  tint of everything that grows
-const MOON = dir(214, 41), P = {
+const MOON = dir(214, 41), GLOW = dir(50, 27), P = { ...(SOFT ? {      // GLOW: a soft light from low in the north-east, so that one always walks towards it
+  leap: ['#3f9ff2', '#a2d6fb', '#ffedd2', '#ffdcc6', GLOW, ['#ffe6c4', 6.4], '#c3dafa', '#ffe4c0', [.0012, .013, 0, .92], ['#b8d2ff', .80], ['#ffdcc6', .52], ['#fff0da', 1.7], ['#a5b0ee', .92], [-13, 36, 27, .080], ['#ffd98a', 1], [.10, 0, 0, .40], .98, '#ffffff'],
+  storm: ['#6684f2', '#c0b2f6', '#ffcfda', '#f6c0d6', GLOW, ['#ffe0d4', 6.2], '#d0bef0', '#ffc8cc', [.0012, .013, 0, .92], ['#dcd4fa', .80], ['#ffd2d8', .54], ['#fff0f2', 1.7], ['#b898ea', .92], [-10, 38, 27, .085], ['#ffd0dc', 1], [.06, 0, 0, .40], .97, '#ffffff'],
+  rail: ['#45a8d8', '#aee0d8', '#fff0b4', '#ffe4a8', GLOW, ['#fff0c0', 6.3], '#c4e2d8', '#ffe8aa', [.0012, .013, 0, .92], ['#dcdcf2', .78], ['#ffe8c0', .54], ['#fff6da', 1.75], ['#98bdea', .98], [-13, 36, 27, .080], ['#ffe08a', 1], [.05, 0, 0, .40], .97, '#ffffff'],
+  spiral: ['#2f9ccc', '#8edbdc', '#ecfadc', '#ccf2e0', GLOW, ['#fff4d8', 6.2], '#b4e4ea', '#ecfad8', [.0012, .013, 0, .92], ['#bce4f4', .80], ['#def4dc', .52], ['#f8fff4', 1.8], ['#84beea', 1.0], [-14, 38, 27, .080], ['#d9ffe6', 1], [.05, 0, 0, .40], .97, '#ffffff'],
+  fountain: ['#6f92f0', '#e0bcd8', '#ffd6b4', '#ffc8ae', GLOW, ['#ffe0ba', 6.2], '#e8c0d6', '#ffcfa6', [.0012, .013, 0, .92], ['#d2ccfc', .80], ['#ffd6c0', .54], ['#ffeeda', 1.7], ['#c49ce4', .94], [-12, 38, 27, .080], ['#ffd27a', 1], [.05, 0, 0, .40], .97, '#ffffff'],
+  ring: ['#5062da', '#a68cea', '#ffbccc', '#eeaad6', GLOW, ['#ffdcd2', 6.2], '#c0a4f0', '#ffbcc2', [.0012, .013, 0, .92], ['#d0c8fc', .80], ['#f8d2e0', .54], ['#ffeaf0', 1.7], ['#9a7ee8', .92], [-14, 38, 27, .085], ['#ffc4e0', 1], [.10, 0, 0, .40], .98, '#ffffff']
+} : {
   leap: ['#2f8df0', '#86cbfa', '#ffe6c4', '#ffd9c0', MOON, ['#fff0da', 5.9], '#c3dcf0', '#ffe8cc', [.00042, .013, 0, .93], ['#9cc6ff', .74], ['#f0d2bc', .46], ['#fff2e2', 1.7], ['#7fa4ea', .74], [-13, 36, 27, .080], ['#ffd98a', 1], [.10, 0, 0, .75], .95, '#ffffff'],
   storm: ['#3f8af6', '#9dbcfd', '#ffd3de', '#f8c6da', MOON, ['#fff1ea', 5.7], '#dccdf0', '#ffd6de', [.00044, .013, 0, .93], ['#b0bcff', .78], ['#f4c4d4', .48], ['#fff4f4', 1.7], ['#aaa2f0', .80], [-10, 38, 27, .085], ['#ffd0dc', 1], [.06, 0, 0, .8], .95, '#f8fcff'],
   rail: ['#1f9ede', '#7fdce0', '#fff0ae', '#ffe3a4', MOON, ['#fff3d2', 5.9], '#c6e4da', '#fff0c2', [.00040, .013, 0, .93], ['#96d2f2', .72], ['#f2dcae', .46], ['#fff8e6', 1.85], ['#84bce8', .90], [-13, 36, 27, .080], ['#ffe08a', 1], [.05, 0, 0, .8], .94, '#fffbe6'],
   spiral: ['#1f86e0', '#6fd6ec', '#eefbd8', '#d0f2e0', MOON, ['#fff6e2', 5.8], '#c4e8ee', '#f4fade', [.00042, .013, 0, .93], ['#8fd6f4', .76], ['#d6ecd0', .46], ['#fbfff8', 1.95], ['#86c8ee', .95], [-14, 38, 27, .080], ['#d9ffe6', 1], [.05, 0, 0, .8], .94, '#ecfff4'],
   fountain: ['#4a9af8', '#a6cffc', '#ffd6c6', '#ffcdb8', MOON, ['#ffeed6', 5.7], '#efd0dc', '#ffdcc4', [.00044, .013, 0, .93], ['#a4c0ff', .74], ['#ffccb4', .48], ['#fff3ea', 1.7], ['#b9a6ec', .80], [-12, 38, 27, .080], ['#ffd27a', 1], [.05, 0, 0, .85], .95, '#fff8ee'],
-  ring: ['#4f7cf8', '#b0b0fd', '#ffcadc', '#f6bedf', MOON, ['#fff0f0', 5.8], '#dcc2f4', '#ffd0dc', [.00044, .013, 0, .93], ['#b4b8ff', .80], ['#f6c0d6', .50], ['#fff4f6', 1.7], ['#a89cf0', .82], [-14, 38, 27, .085], ['#ffc4e0', 1], [.10, 0, 0, .8], .97, '#f8f8ff'],
+  ring: ['#4f7cf8', '#b0b0fd', '#ffcadc', '#f6bedf', MOON, ['#fff0f0', 5.8], '#dcc2f4', '#ffd0dc', [.00044, .013, 0, .93], ['#b4b8ff', .80], ['#f6c0d6', .50], ['#fff4f6', 1.7], ['#a89cf0', .82], [-14, 38, 27, .085], ['#ffc4e0', 1], [.10, 0, 0, .8], .97, '#f8f8ff']
+}),
   dawn: ['#3f6cc4', '#c99ad0', '#ffa878', '#e88a86', dir(4, 7), ['#ffb878', 5.0], '#d79aa4', '#ffbe88', [.00042, .013, 0, .93], ['#93a0ea', .70], ['#e0989a', .42], ['#ffd8a8', 1.6], ['#7a74c4', .72], [-12, 34, 25, .078], ['#ffb45a', 1], [.10, 0, 0, .85], .98, '#fff4ee'],
   morning: ['#1f66cf', '#7cb6f2', '#ffeccb', '#f0dcc4', dir(4, 13), ['#ffe6bc', 6.8], '#c8d6e6', '#ffeac2', [.00030, .013, 0, .93], ['#92bcfa', .68], ['#e6d0ac', .42], ['#fff0d6', 1.8], ['#6a93da', .68], [-13, 37, 27, .080], ['#ffd98a', 1], [0, 0, 0, .8], .94, '#ffffff']
 };
@@ -29,7 +38,7 @@ export const SKYFN = /* glsl */`
 uniform vec3 uZen,uMid,uHor,uGnd; uniform vec4 uSky,uMoon; uniform float uDisc;
 float F2(vec2 p,float l){return textureLod(tFbm,p,l).r;}
 vec3 skyBase(vec3 d){float h=d.y;vec3 c=h>0.?mix(uHor,mix(uMid,uZen,smoothstep(.12,.85,h)),1.-exp(-h*7.5)):mix(uHor,uGnd,1.-exp(h*9.));
-  float s=SAT(dot(d,uSun));c+=uSunC*(pow(s,6.)*.022+pow(s,48.)*.06+pow(s,420.)*.30)*(1.-uSky.z*.85);return c;}
+  float s=SAT(dot(d,uSun));c+=uSunC*(${SOFT ? 'pow(s,3.)*.016+pow(s,9.)*.034' : 'pow(s,6.)*.022'}+pow(s,48.)*.06+pow(s,420.)*.30)*(1.-uSky.z*.85);return c;}
 vec3 sky(vec3 d,float hq){
   vec3 c=skyBase(d);float up=max(d.y,0.);
   // stars
