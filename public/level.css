@@ -30,6 +30,15 @@ h1{font:400 clamp(52px,17cqh,184px)/1 var(--t);letter-spacing:-.012em;margin:0 0
 #keys{position:absolute;right:max(3.4cqw,var(--sr));bottom:5cqh;display:flex;gap:1.9em;font-size:clamp(12px,1.9cqh,18px);text-shadow:0 1px 6px #0f3a6aa6}
 #keys span{display:flex;gap:.6em;align-items:center}.touch #keys{display:none}
 @container (max-width:1080px){#keys{display:none}}
+/* A game controller (common/pad.js): its own key legend, button names on the hints, and a ring round the chosen button */
+#padKeys{position:absolute;right:max(3.4cqw,var(--sr));bottom:5cqh;display:none;flex-wrap:wrap;justify-content:flex-end;gap:.8em 1.6em;max-width:46cqw;font-size:clamp(12px,1.9cqh,18px);text-shadow:0 1px 6px #0f3a6aa6}
+#padKeys span{display:flex;gap:.5em;align-items:center}.pad #keys{display:none}.pad #padKeys{display:flex}
+.pad .pf{outline:3px solid var(--gold);outline-offset:3px}
+#padCard{position:absolute;right:max(2.4cqw,var(--sr));bottom:max(3cqh,var(--sb));width:min(37cqw,80cqh);padding:1cqh .8cqw;border-radius:1.4em;background:#17345f85;opacity:0;visibility:hidden}
+.pad #padCard.go{animation:pc 12s .8s both}@keyframes pc{0%{opacity:0;visibility:visible}6%,88%{opacity:.82}100%{opacity:0;visibility:hidden}}
+#padCard svg{display:block;width:100%;fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}#padCard .b{fill:#fffaf01f}#padCard .ln{stroke:var(--gold);stroke-width:2}
+#padCard text{fill:var(--ink);stroke:none;font:600 24px var(--f)}#padCard .f{font-size:17px}#padCard .k{fill:var(--gold)}
+.pad[data-s=play]:not(.paused) #c{cursor:none}
 /* In play */
 #hud{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .5s}
 [data-s=play] #hud{opacity:1}
@@ -47,6 +56,7 @@ h1{font:400 clamp(52px,17cqh,184px)/1 var(--t);letter-spacing:-.012em;margin:0 0
 #touch button{width:80px;height:80px;border-radius:50%;border:1.5px solid #fffaf0b0;background:#17345f8c;font-size:17px;line-height:1.1;font-weight:600}#touch button.on{background:#fffaf066}
 #tAct{margin-bottom:52px}#tAct:not(.dim){background:var(--ink)!important;color:var(--dk)}#tAct.on{background:var(--gold)!important}#tAct.dim{opacity:.5}
 #stick{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;border:1.5px solid #fffaf08c;background:#17345f52;z-index:3;pointer-events:none;opacity:0;transition:opacity .15s}#stick.on{opacity:1}#stick i{position:absolute;left:36px;top:36px;width:60px;height:60px;border-radius:50%;background:#fffaf0cc}
+.pad #tip kbd{display:inline-block;font-size:0}.pad #tip kbd::after{content:'X';display:block;width:1.75em;font-size:clamp(13px,2.3cqh,22px)}.pad.touch #tip{padding:.28em .85em .28em .34em}.pad.touch #touch{display:none}.pad #pz kbd{display:none}
 /* Paused, finished */
 .paused #pz{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s,visibility 0s}#pz{display:grid;place-items:center;background:#17508f94;backdrop-filter:blur(9px)}
 .rot #pz{backdrop-filter:none;background:#17508fd9}.paused #touch,.paused #hud{opacity:0;pointer-events:none}.touch #pz kbd{display:none}

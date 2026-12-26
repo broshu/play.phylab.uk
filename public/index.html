@@ -41,11 +41,12 @@ h2{font:400 clamp(38px,8vh,92px)/1.06 Title,Georgia,serif;letter-spacing:-.012em
 .row{display:flex;align-items:center;gap:1.1em;margin-top:clamp(14px,2.7vh,28px)}
 .play{font-size:clamp(17px,2.5vh,25px);font-weight:650;border-radius:99px;padding:.56em 1.75em;background:var(--ink);color:var(--dark);box-shadow:0 .4em 1.6em #0f3a6a59;transition:background .25s}
 .state{font-size:clamp(15px,2vh,20px);font-weight:600;color:var(--gold);text-shadow:0 1px 8px #0f3a6ab3}
-.level:focus-visible{outline:0}.level:focus-visible .play{background:var(--gold);outline:3px solid var(--ink);outline-offset:3px}
+.level:focus-visible{outline:0}.level:focus-visible .play,.level.pf .play{background:var(--gold);outline:3px solid var(--ink);outline-offset:3px}
+.level.pf{flex-grow:1.16}.level.pf img{transform:scale(1.035)}
 @media (hover:hover){.level:hover{flex-grow:1.16}.level:hover img{transform:scale(1.035)}.level:hover .play{background:var(--gold)}}
 @media (max-aspect-ratio:1/1){
 main{flex-direction:column}.level+.level::before{right:0;bottom:auto;width:auto;height:3px;background:var(--ink)}.level::after{background:linear-gradient(to top,#0d4f8cd1,#0d4f8c94 32%,#0d4f8c00 57%)}h1{top:max(2.2vh,env(safe-area-inset-top));font-size:clamp(40px,12vw,96px)}
-.level{--p:clamp(18px,5vw,64px)}.level:hover{flex-grow:1}
+.level{--p:clamp(18px,5vw,64px)}.level:hover,.level.pf{flex-grow:1}
 .text{display:grid;grid-template-columns:auto 1fr;column-gap:clamp(14px,4vw,36px);padding-bottom:max(2.6vh,env(safe-area-inset-bottom))}
 .no{grid-row:1/4;margin-top:.1em;font-size:clamp(17px,4.6vw,38px)}
 .no::before{left:calc(50% - 1.5px)!important;right:auto!important;width:3px!important}.one .no::before{top:calc(100% + .4em);height:100vh}.two .no::before{top:auto;bottom:calc(100% + .4em);height:100vh}
@@ -90,6 +91,26 @@ function show() {
   });
 }
 show(); addEventListener('pageshow', show);
+// A game controller: stick or D-pad chooses a level, A or Menu opens it. The first press only shows which one is chosen,
+// so that a button still held on coming back from a level opens nothing
+(function () {
+  var levels = [].slice.call(document.querySelectorAll('.level')), at = -1, prev = null, way = 0;
+  function choose(i) { at = i; levels.forEach(function (e, n) { e.classList.toggle('pf', n === i); }); if (i >= 0) levels[i].focus({ preventScroll: true }); }
+  function poll() {
+    requestAnimationFrame(poll);
+    var p = [].slice.call(navigator.getGamepads ? navigator.getGamepads() : []).filter(function (p) { return p && p.connected; })[0];
+    if (!p) { prev = null; return; }
+    var B = p.buttons.map(function (b) { return b.pressed; }), x = p.axes[0] || 0, y = p.axes[1] || 0;
+    var d = B[14] || B[12] || x < -.5 || y < -.5 ? -1 : B[15] || B[13] || x > .5 || y > .5 ? 1 : 0, press = prev && (B[0] && !prev[0] || B[9] && !prev[9]);
+    if (at < 0) { if (d || B[0] || B[9]) choose(levels[1].classList.contains('after') && !levels[1].classList.contains('done') ? 1 : 0); }
+    else if (press) levels[at].click();
+    else if (d && d !== way) choose(d < 0 ? 0 : 1);
+    way = d; prev = B;
+  }
+  poll();
+  addEventListener('mousemove', function (e) { if (at >= 0 && Math.abs(e.movementX) + Math.abs(e.movementY) > 6) choose(-1); });
+  addEventListener('pageshow', function () { prev = null; });
+})();
 </script>
 </body>
 </html>

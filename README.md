@@ -8,7 +8,7 @@ Games whose rules happen to be the laws of physics. They are made to be fun firs
 - `public/stairs.js`: what one sees, and can play with, while a level loads: stairs that never end. Shared by all levels
 - `public/covers/`: `level-1.jpg`, `level-2.jpg` for the home page (1440 × 1620, with sky at the top and quiet ground at the lower left for the text); `<level>.jpg` (1920 × 1080) and `sky-isles.jpg` (the home page itself) for links shared elsewhere
 - `games/<level>/`: the source of a level, which has to be built first
-- `games/common/`: what the levels share
+- `games/common/`: what the levels share. `pad.js` is the game controller support (the home page has a small one of its own)
 - `src/worker.js`: counts page openings for stats.phylab.uk
 
 A push to `main` puts the site online (Cloudflare Workers Builds). Single files must stay under 25 MiB (the Cloudflare limit for site files).

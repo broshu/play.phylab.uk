@@ -12,6 +12,7 @@ import { POS, MAGC, AMB } from './view1.js';
 import { Sound } from './audio.js';
 import { pickAll } from './lod.js';
 import { rest, settled, drawAll, speed } from '../../common/loading.js';
+import { makePad } from '../../common/pad.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], qs = new URLSearchParams(location.search), TEST = qs.has('test'), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), D = Math.PI / 180, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = (dt, r) => 1 - Math.exp(-dt * r), R1 = () => Math.random() * 2 - 1;
 const canvas = $('#c'), sorry = () => { document.body.dataset.s = 'load'; window.stairs?.no('This device cannot run the game'); };
@@ -187,11 +188,8 @@ $('#pad').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' |
 $('#pad').addEventListener('pointermove', e => { const [x, y] = pt(e); if (tp.mv?.id === e.pointerId) { const M = 52; let dx = x - tp.mv.x, dy = y - tp.mv.y; const d = Math.hypot(dx, dy); if (d > M) { dx *= M / d; dy *= M / d; } sk.firstElementChild.style.transform = `translate(${dx}px,${dy}px)`; const k = d < 7 ? 0 : 1; joy.x = dx / M * k; joy.y = -dy / M * k; } else if (tp.lk?.id === e.pointerId) { turn(x - tp.lk.x, y - tp.lk.y, 1.9); tp.lk.x = x; tp.lk.y = y; } });
 const lift = e => { if (tp.mv?.id === e.pointerId) { tp.mv = null; joy.x = joy.y = 0; sk.classList.remove('on'); } if (tp.lk?.id === e.pointerId) tp.lk = null; }; for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) $('#pad').addEventListener(n, lift);
 for (const e of $$('#touch button')) { const k = e.dataset.k; e.addEventListener('pointerdown', v => { v.preventDefault(); e.classList.add('on'); press(k); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) e.addEventListener(n, () => e.classList.remove('on')); }
-// —— Gamepad ——  left stick walks, right stick looks, A jumps, X or B uses, Y restarts the part
-let pb = []; function gamepad(dt) {
-  const g = [...(navigator.getGamepads?.() || [])].find(p => p && p.connected); stick.x = stick.y = 0; if (!g) return; const B = g.buttons.map(x => x.pressed), dn = i => B[i] && !pb[i], ax = i => { const v = g.axes[i] || 0; return Math.abs(v) > .16 ? v : 0; };
-  if (state === 'play' && !paused) { stick.x = ax(0) + (B[15] ? 1 : 0) - (B[14] ? 1 : 0); stick.y = -ax(1) + (B[12] ? 1 : 0) - (B[13] ? 1 : 0); const x = ax(2), y = ax(3); if (x || y) turn(x * dt * 900, y * dt * 620); if (dn(0)) press('jump'); if (dn(1) || dn(2) || dn(7)) press('act'); if (dn(3)) again(); if (dn(9)) pause(true); } else if (dn(0) || dn(9)) { if (paused) pause(false); else if (state === 'menu') $('#go').click(); else if (state === 'end') menu(); } pb = B;
-}
+// —— Gamepad ——  see common/pad.js
+const gamepad = makePad({ screen: () => state === 'play' ? (paused ? 'pause' : w.won ? '' : 'play') : state, stick, turn, jump: () => press('jump'), act: () => press('act'), again, pause, wake: () => snd.wake(), zoom: k => { C.zoom = clamp(C.zoom * k, .6, 1.7); } });
 function moveIn() { let x = (keys.right ? 1 : 0) - (keys.left ? 1 : 0) + joy.x + stick.x, y = (keys.up ? 1 : 0) - (keys.down ? 1 : 0) + joy.y + stick.y; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } if (w.won || C.from && C.from.k < .3) x = y = 0; C.moving = l > .12 && !w.won; const s = Math.sin(C.yaw), c = Math.cos(C.yaw); return [x * c - y * s, -x * s - y * c]; }
 
 // —— Buttons ——
