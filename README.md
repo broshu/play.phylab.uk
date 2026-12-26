@@ -41,7 +41,7 @@ Nine parts in one line, from morning into the night:
 4. Cart: iron columns pull the magnet, and the cart with it
 5. Pipe: a magnet falls slowly through copper
 6. Generator: belts carry the magnet round and round through a coil
-7. Lift: he is heavier while it speeds up, and only then the stiff switch gives way
+7. Lift: he is heavier while it speeds up, and only then the stiff switch gives way. The lever only leads down, for another try, and goes dead once the switch has given way
 8. Static: rub on the rug, do not touch the metal bridge, float over the plate of like charge
 9. Balloon: at every height the wind blows another way
 
