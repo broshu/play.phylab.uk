@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Daybreak</title>
-<meta name="description" content="Carry three sparks through six machines, and light a new sun. A puzzle walk across floating islands.">
+<meta name="description" content="Leap, ride and spin through six machines, and light a new sun. A puzzle walk across floating islands.">
 <meta property="og:title" content="Daybreak">
-<meta property="og:description" content="Carry three sparks through six machines, and light a new sun.">
+<meta property="og:description" content="Leap, ride and spin through six machines, and light a new sun.">
 <meta property="og:image" content="https://play.phylab.uk/covers/daybreak.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#5cb0f0">
@@ -14,20 +14,20 @@
 <link rel="preload" href="/title.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/level.css">
 <style>
-/* The three sparks */
-#gems{position:absolute;left:max(2cqw,var(--sl));top:max(2.6cqh,var(--st));display:flex;gap:.34em;font-size:clamp(20px,3.7cqh,36px)}
-#gems{filter:drop-shadow(0 1px 3px #0f3a6a80)}#gems i{width:.72em;height:1em;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#fffaf04d;transition:background .4s,filter .4s}
-#gems i[data-v=out]{background:linear-gradient(105deg,#fffaf0c0 0 38%,#fffaf08c 39%)}#gems i[data-v=in]{background:linear-gradient(105deg,#fff0c4 0 38%,#ffb636 39% 62%,#e98a12 63%)}
+/* On the motorbike: the two things one can do */
+#ride{position:absolute;left:50%;bottom:max(7cqh,var(--sb));transform:translate(-50%,1.4cqh);display:flex;gap:1.5em;font-size:clamp(15px,2.9cqh,28px);font-weight:600;background:#17345fd9;border-radius:99px;padding:.42em 1.2em .42em .5em;box-shadow:0 .2em 1em #0f3a6a59;opacity:0;transition:opacity .3s,transform .3s}
+#ride.on{opacity:1;transform:translate(-50%,0)}#ride span{display:flex;align-items:center;gap:.5em;transition:color .15s}#ride .hot{color:var(--gold)}#ride .hot kbd{background:var(--gold);border-color:var(--gold)}#ride kbd{background:var(--ink);color:var(--dk);border-color:var(--ink);border-radius:50%;min-width:1.75em;padding:.12em 0;font-size:.92em}
+#touch.ride button{background:var(--ink);color:var(--dk)}#touch.ride button.on,#touch.ride .hot{background:var(--gold)!important}.touch #ride{display:none}.pad #ride{display:flex}.pad #ride kbd{font-size:0}.pad #ride kbd::after{content:attr(data-p);display:block;width:1.75em;font-size:clamp(13px,2.6cqh,24px)}
 </style>
 </head>
 <body data-s="load">
 <div id="app">
   <canvas id="c"></canvas><div id="pad"></div><div id="stick"><i></i></div>
   <div id="hud">
-    <div id="gems" aria-hidden="true"><i></i><i></i><i></i></div><div id="tip"><kbd>E</kbd><span></span></div><div id="chap"></div>
+    <div id="ride"><span><kbd data-p="RT">W</kbd>Faster</span><span><kbd data-p="LT">S</kbd>Slower</span></div><div id="tip"><kbd>E</kbd><span></span></div><div id="chap"></div>
     <button id="bPause" aria-label="Pause"><svg width="18" height="20" viewBox="0 0 20 22"><path d="M5 3v16M15 3v16" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
   </div>
-  <div id="touch"><button data-k="act" id="tAct" class="dim">Use</button><button data-k="jump">Jump</button></div>
+  <div id="touch"><button data-k="act" id="tAct" class="dim">Use</button><button data-k="jump" id="tJump">Jump</button></div>
   <section id="title"><div class="in"><p class="over">Sky Isles, Level 2</p><h1>Daybreak</h1><button class="btn" id="go">Play</button><div id="rooms"></div></div>
     <div class="opt"><button class="sub bFull">Full screen</button><button class="sub bQ">Graphics: Ultra</button><button class="sub bSnd">Sound: on</button><a class="sub" href="/">All levels</a></div>
     <div id="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>Move</span><span><kbd>Space</kbd>Jump</span><span><kbd>E</kbd>Use</span><span><kbd>Mouse</kbd>Look</span><span><kbd>R</kbd>Restart this part</span></div></section>
